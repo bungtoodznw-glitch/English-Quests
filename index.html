@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>M.4 English Quest — RPG Learning Adventure</title>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: linear-gradient(160deg, #dce9fb 0%, #f3e6f5 55%, #fdeee0 100%);
+    font-family: 'Kanit', sans-serif;
+    touch-action: none;
+  }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #game-container { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { image-rendering: pixelated; }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 10px 14px; z-index: 20; pointer-events: none; gap: 8px;
+  }
+  #hud-title-wrap { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  #edit-char-btn {
+    pointer-events: auto; cursor: pointer; font-family: 'Kanit', sans-serif; font-size: 9px;
+    border: 1px solid #e8c9d8; background: rgba(255,251,244,0.85); color: #9a7a8a;
+    border-radius: 8px; padding: 3px 8px; align-self: flex-start;
+  }
+  #help-btn {
+    pointer-events: auto; cursor: pointer; font-family: 'Kanit', sans-serif; font-size: 9px;
+    border: 1px solid #a8cfe2; background: rgba(255,251,244,0.85); color: #4a7a94;
+    border-radius: 8px; padding: 3px 8px; align-self: flex-start;
+  }
+  #hud-title {
+    font-family: 'Baloo 2', 'Kanit', sans-serif; font-weight:700; font-size: 10px; color: #8a6a4a;
+    text-shadow: 1px 1px 0 #fff8ec; letter-spacing: 1px; line-height: 1.6;
+    background: rgba(255,251,244,0.8); padding: 6px 10px; border-radius: 12px;
+    border: 2px solid #f0c8a0;
+  }
+  #hud-badges {
+    display: flex; flex-wrap: wrap; gap: 5px; max-width: 210px;
+    background: rgba(255,251,244,0.8); padding: 6px; border-radius: 14px;
+    border: 2px solid #f0c8a0; pointer-events: auto; cursor: pointer;
+  }
+  .badge {
+    width: 30px; height: 30px; border-radius: 10px; position: relative;
+    background: rgba(255,255,255,0.55); border: 2px solid #d8c4e8;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; filter: grayscale(1) brightness(0.85);
+    transition: all .35s;
+  }
+  .badge span { position:absolute; bottom:-3px; right:-3px; font-size:8px; background:#f5b8cf; border-radius:50%; width:12px;height:12px; display:flex;align-items:center;justify-content:center; color:#5a3a4a; font-family:'Baloo 2','Kanit',sans-serif;font-weight:700;}
+  .badge.done { border-color: #a8d19a; filter: none; box-shadow: 0 0 10px #a8d19a99; background: rgba(168,209,154,0.25); }
+  .badge.locked { filter: grayscale(1) brightness(0.7); border-color: #d8c4e8; }
+  #hud-score {
+    font-family: 'Baloo 2', 'Kanit', sans-serif; font-weight:700; font-size: 10px; color: #8a6a4a;
+    background: rgba(255,251,244,0.85); border: 2px solid #f5b8cf; border-radius: 12px;
+    padding: 7px 10px; white-space: nowrap; text-align: center;
+  }
+  #hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  #hud-right-top { display: flex; gap: 6px; align-items: center; }
+  #sound-toggle {
+    pointer-events: auto; cursor: pointer; width: 30px; height: 30px; border-radius: 10px;
+    border: 2px solid #f5b8cf; background: rgba(255,251,244,0.85); color: #8a6a4a;
+    font-size: 14px; display: flex; align-items: center; justify-content: center;
+  }
+  #reset-btn {
+    pointer-events: auto; cursor: pointer; font-family: 'Kanit', sans-serif; font-size: 9px;
+    border: 1px solid #e8c9d8; background: rgba(255,251,244,0.75); color: #9a7a8a;
+    border-radius: 8px; padding: 2px 6px; margin-top: 2px;
+  }
+  #minimap {
+    border-radius: 12px; border: 2px solid #f0c8a0;
+    background: rgba(255,251,244,0.55); display: block;
+  }
+
+  /* ---------- Signpost ---------- */
+  #signpost {
+    position: absolute; top: 92px; left: 50%; transform: translateX(-50%) translateY(-8px);
+    background: linear-gradient(180deg, #fff3e0, #fbe3c8);
+    border: 3px solid #f0c8a0; border-radius: 14px; padding: 8px 18px;
+    color: #8a6a4a; font-family: 'Baloo 2', 'Kanit', sans-serif; font-weight:700; font-size: 10px;
+    text-align: center; z-index: 22; opacity: 0; transition: all .35s; pointer-events: none;
+    box-shadow: 0 6px 14px rgba(150,110,70,0.25); line-height: 1.7;
+  }
+  #signpost.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- Confetti ---------- */
+  .confetti-piece {
+    position: absolute; top: -12px; width: 8px; height: 14px; opacity: 0.95;
+    animation: confetti-fall linear forwards; z-index: 61;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(105vh) rotate(360deg); }
+  }
+
+  /* ---------- Correct-answer star burst ---------- */
+  .star-burst {
+    position: absolute; top: 50%; left: 50%; font-size: 22px;
+    pointer-events: none; z-index: 65; opacity: 1;
+    animation: star-pop 0.75s ease-out forwards;
+  }
+  @keyframes star-pop {
+    0% { transform: translate(-50%,-50%) scale(0.3) rotate(0deg); opacity: 1; }
+    60% { transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.15) rotate(var(--sr)); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--sx)*1.4), calc(-50% + var(--sy)*1.4)) scale(0.6) rotate(var(--sr)); opacity: 0; }
+  }
+
+  /* ---------- Virtual controls ---------- */
+  #controls { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+  #joy-zone {
+    position: absolute; left: 22px; bottom: 26px; width: 130px; height: 130px;
+    pointer-events: auto;
+  }
+  .joy-base {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), rgba(216,196,232,0.45));
+    border: 3px solid rgba(255,255,255,0.8);
+  }
+  .joy-thumb {
+    position: absolute; width: 54px; height: 54px; border-radius: 50%;
+    left: 38px; top: 38px;
+    background: radial-gradient(circle at 35% 30%, #fff3e0, #f0c8a0);
+    border: 2px solid #d9a86a;
+    box-shadow: 0 3px 6px rgba(150,110,70,0.3);
+  }
+  #action-btn {
+    position: absolute; right: 28px; bottom: 34px; width: 82px; height: 82px;
+    border-radius: 50%; pointer-events: auto;
+    background: radial-gradient(circle at 35% 30%, #ffd3de, #f5a8bc);
+    border: 3px solid #e888a0; color: #6a2f42;
+    font-family: 'Baloo 2', 'Kanit', sans-serif; font-weight:700; font-size: 10px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 8px rgba(150,80,100,0.3);
+  }
+  #action-btn:active, .joy-thumb.active { filter: brightness(1.15); }
+
+  /* ---------- Warp flash ---------- */
+  #warp-flash {
+    position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none;
+    z-index: 50; transition: opacity .2s;
+  }
+  #warp-flash.flash { opacity: 0.85; }
+
+  /* ---------- Dialogue overlay ---------- */
+  #dialogue-overlay {
+    position: absolute; inset: 0; z-index: 40; display: none;
+    align-items: flex-end; justify-content: center;
+    background: rgba(120,90,70,0.25);
+  }
+  #dialogue-overlay.show { display: flex; }
+  .dbox {
+    width: min(94%, 640px); margin-bottom: 4%;
+    background: linear-gradient(180deg, #fffaf2, #fdf0dd);
+    border: 4px solid #f5c99b; border-radius: 20px;
+    box-shadow: 0 0 0 3px #ffffffaa, 0 12px 30px rgba(150,110,70,0.28);
+    padding: 16px 18px; color: #6a5240; max-height: 84vh; overflow-y: auto;
+  }
+  .dbox-name {
+    font-family: 'Baloo 2', 'Kanit', sans-serif; font-weight:700; font-size: 10px; color: #e8899e;
+    margin-bottom: 8px;
+  }
+  .dbox-text { font-size: 16px; line-height: 1.55; margin-bottom: 12px; }
+  .dbox-sub { font-size: 13px; color: #a68a70; margin-bottom: 10px; }
+  .row-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .btn {
+    font-family: 'Kanit', sans-serif; font-weight: 600; font-size: 15px;
+    padding: 10px 18px; border-radius: 14px; border: none; cursor: pointer;
+    background: #ffd8a8; color: #6a4523; transition: transform .1s;
+    box-shadow: 0 3px 0 #e8b878;
+  }
+  .btn:active { transform: scale(0.95) translateY(2px); box-shadow: 0 1px 0 #e8b878; }
+  .btn.secondary { background: #d6c8ec; color: #4a3a68; box-shadow: 0 3px 0 #b8a4dc; }
+  .btn.correct { background: #b8e0a8 !important; color: #2a4a1a !important; box-shadow: 0 3px 0 #93c47d !important; }
+  .btn.wrong { background: #f5b0b0 !important; color: #6a1a1a !important; box-shadow: 0 3px 0 #dc8888 !important; }
+  .choice-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .choice-btn {
+    text-align: left; font-size: 15px; padding: 10px 14px; border-radius: 14px;
+    border: 2px solid #ecd9c0; background: #fffdf8; color: #6a5240;
+    cursor: pointer; font-family: 'Kanit', sans-serif;
+  }
+  .choice-btn:hover { background: #fff3de; border-color: #f5c99b; }
+  .choice-btn:disabled { opacity: 0.7; }
+
+  .vocab-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 10px; margin-bottom: 12px;
+  }
+  .vocab-card {
+    background: #fffdf8; border: 2px solid #ecd9c0; border-radius: 14px;
+    padding: 10px 6px; text-align: center;
+  }
+  .vocab-icon { font-size: 26px; margin-bottom: 4px; }
+  .vocab-word { font-size: 13px; font-weight: 600; color: #6a5240; }
+  .vocab-trans { font-size: 11px; color: #a68a70; margin-top: 2px; }
+
+  .diagram-wrap {
+    background: #fffdf8; border: 2px solid #ecd9c0; border-radius: 14px;
+    padding: 8px; margin-bottom: 12px;
+  }
+
+  /* ---------- Summon selection ---------- */
+  .summon-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 10px; margin-bottom: 6px;
+  }
+  .summon-card {
+    background: #fffdf8; border: 2px solid #ecd9c0; border-radius: 14px;
+    padding: 8px 4px; text-align: center; cursor: pointer; transition: transform 0.1s, border-color 0.15s;
+  }
+  .summon-card:hover { border-color: #e8899e; transform: translateY(-2px); }
+  .summon-card:active { transform: scale(0.96); }
+  .summon-canvas { width: 48px; height: 48px; image-rendering: pixelated; }
+  .summon-self-icon { font-size: 40px; height: 48px; line-height: 48px; }
+  .summon-name { font-size: 11px; font-weight: 600; color: #6a5240; margin-top: 4px; }
+
+  .word-bank, .answer-area {
+    display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px;
+    padding: 8px; border-radius: 14px; margin-bottom: 10px;
+  }
+  .word-bank { background: #fdf6ea; border: 2px dashed #e8d2ac; }
+  .answer-area { background: #ecf6e6; border: 2px dashed #a8d19a; }
+  .chip {
+    font-size: 15px; padding: 7px 12px; border-radius: 12px; cursor: pointer;
+    background: #ffd8a8; color: #6a4523; font-weight: 600; border: none;
+    font-family: 'Kanit', sans-serif;
+  }
+  .chip.placed { background: #b8e0a8; color: #2a4a1a; }
+
+  #mic-btn {
+    width: 74px; height: 74px; border-radius: 50%; border: none; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #ffd3de, #f5a8bc); color: #6a2f42;
+    font-size: 26px; margin: 6px auto; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(150,80,100,0.3);
+  }
+  #mic-btn.listening { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(232,136,160,.6);} 70%{box-shadow:0 0 0 18px rgba(232,136,160,0);} 100%{box-shadow:0 0 0 0 rgba(232,136,160,0);} }
+  .center-col { display: flex; flex-direction: column; align-items: center; }
+  .transcript-box {
+    background: #fdf6ea; border: 1px solid #ecd9c0; border-radius: 12px;
+    padding: 8px 12px; margin: 8px 0; font-size: 14px; min-height: 20px; color: #6a8a5a; text-align: center;
+  }
+
+  /* ---------- Battle screen ---------- */
+  #battle-screen {
+    position: absolute; inset: 0; z-index: 45; display: none;
+    flex-direction: column; align-items: center;
+    background: linear-gradient(180deg, #bfe0f5 0%, #d8ecc8 55%, #b8d99a 100%);
+  }
+  #battle-screen.show { display: flex; }
+  #battle-arena {
+    width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 18px 24px; box-sizing: border-box;
+  }
+  .battle-side { display: flex; align-items: center; gap: 12px; }
+  .battle-enemy { justify-content: flex-end; }
+  .battle-player { justify-content: flex-start; flex-direction: row-reverse; }
+  .battle-nameplate {
+    font-family: 'Baloo 2','Kanit',sans-serif; font-weight: 700; font-size: 13px; color: #6a5240;
+    background: rgba(255,251,244,0.88); padding: 4px 10px; border-radius: 10px; border: 2px solid #f0c8a0;
+    white-space: nowrap;
+  }
+  .hp-bar { width: 100px; height: 12px; background: #e8d8c0; border-radius: 8px; border: 2px solid #8a6a4a; overflow: hidden; }
+  .hp-fill { height: 100%; transition: width 0.5s ease; }
+  .hp-fill.hp-full { background: #8bd98b; }
+  .hp-fill.hp-mid { background: #ffd166; }
+  .hp-fill.hp-low { background: #f5716f; }
+  .battle-sprite { display: flex; align-items: center; justify-content: center; }
+  .battle-sprite canvas { width: 72px; height: auto; image-rendering: pixelated; filter: drop-shadow(0 5px 4px rgba(0,0,0,0.25)); }
+  .battle-sprite span { filter: drop-shadow(0 6px 4px rgba(0,0,0,0.2)); }
+  @keyframes shake-anim {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); } 40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); } 80% { transform: translateX(6px); }
+  }
+  .shake { animation: shake-anim 0.4s; }
+  #combo-badge {
+    font-family: 'Baloo 2','Kanit',sans-serif; font-weight: 800; font-size: 13px; color: #fff;
+    background: linear-gradient(135deg, #ff9a5a, #f5716f); padding: 3px 10px; border-radius: 10px;
+    opacity: 0; transform: scale(0.6); transition: all 0.25s; box-shadow: 0 3px 6px rgba(200,80,60,0.4);
+  }
+  #combo-badge.show { opacity: 1; transform: scale(1); }
+  #battle-box { width: min(94%, 640px); margin-bottom: 3%; }
+  .battle-msg { font-size: 15px; color: #6a5240; margin-bottom: 10px; line-height: 1.5; }
+  .battle-moves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .move-btn {
+    font-family: 'Kanit', sans-serif; font-size: 14px; padding: 11px 8px; border-radius: 12px;
+    border: 2px solid #ecd9c0; background: #fffdf8; color: #6a5240; cursor: pointer; text-align: center;
+  }
+  .move-btn:hover { background: #fff3de; border-color: #f5c99b; }
+  .move-btn:disabled { opacity: 0.75; }
+  .move-btn.correct { background: #b8e0a8 !important; border-color: #93c47d !important; color: #2a4a1a !important; }
+  .move-btn.wrong { background: #f5b0b0 !important; border-color: #dc8888 !important; color: #6a1a1a !important; }
+
+  /* ---------- Victory ---------- */
+  #victory-screen {
+    position: absolute; inset: 0; z-index: 60; display: none;
+    align-items: center; justify-content: center; text-align: center;
+    background: radial-gradient(circle at 50% 40%, rgba(255,235,215,0.97), rgba(220,200,235,0.97));
+  }
+  #victory-screen.show { display: flex; }
+  #victory-screen h1 { font-family: 'Baloo 2', 'Kanit', sans-serif; font-weight:700; color: #e8899e; font-size: 18px; text-shadow: 3px 3px 0 #fff; }
+  #victory-screen p { color: #6a5240; font-size: 16px; }
+
+  #hint-toast {
+    position: absolute; top: 96px; left: 50%; transform: translateX(-50%);
+    background: rgba(255,251,244,0.92); color: #8a6a4a; padding: 8px 16px; border-radius: 20px;
+    font-size: 13px; z-index: 25; opacity: 0; transition: opacity .3s; pointer-events: none;
+    max-width: 80%; text-align: center; border: 1px solid #f0c8a0;
+  }
+  #hint-toast.show { opacity: 1; }
+  #build-stamp {
+    position: absolute; bottom: 4px; left: 6px; z-index: 15;
+    font-family: 'Kanit', sans-serif; font-size: 9px; color: rgba(90,70,55,0.55);
+    pointer-events: none; user-select: none;
+  }
+
+  /* ---------- Progress summary modal ---------- */
+  #progress-modal {
+    position: absolute; inset: 0; z-index: 70; display: none;
+    align-items: center; justify-content: center; background: rgba(120,90,70,0.35); padding: 16px;
+  }
+  #progress-modal.show { display: flex; }
+  #progress-card {
+    width: min(94%, 420px); max-height: 88vh; overflow-y: auto;
+    background: linear-gradient(180deg, #fffaf2, #fdf0dd);
+    border: 4px solid #f5c99b; border-radius: 20px;
+    box-shadow: 0 0 0 3px #ffffffaa, 0 12px 30px rgba(150,110,70,0.28);
+    padding: 16px 18px; text-align: center;
+  }
+  #progress-title { font-family: 'Baloo 2','Kanit',sans-serif; font-weight: 800; font-size: 15px; color: #e8899e; margin-bottom: 12px; }
+  #progress-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .progress-row {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    background: #fffdf8; border: 2px solid #ecd9c0; border-radius: 12px; text-align: left;
+  }
+  .progress-row.locked { opacity: 0.55; }
+  .progress-row-icon { font-size: 22px; width: 28px; text-align: center; }
+  .progress-row-name { flex: 1; font-size: 13px; font-weight: 600; color: #6a5240; }
+  .progress-row-status { font-size: 12px; color: #a68a70; white-space: nowrap; }
+  .progress-row.mastered .progress-row-status { color: #4a8a3a; font-weight: 700; }
+
+  /* ---------- Help / how-to-play modal ---------- */
+  #help-modal {
+    position: absolute; inset: 0; z-index: 71; display: none;
+    align-items: center; justify-content: center; background: rgba(120,90,70,0.35); padding: 16px;
+  }
+  #help-modal.show { display: flex; }
+  .progress-card-style {
+    width: min(94%, 440px); max-height: 88vh; overflow-y: auto;
+    background: linear-gradient(180deg, #fffaf2, #fdf0dd);
+    border: 4px solid #a8cfe2; border-radius: 20px;
+    box-shadow: 0 0 0 3px #ffffffaa, 0 12px 30px rgba(150,110,70,0.28);
+    padding: 16px 18px;
+  }
+  #help-title { font-family: 'Baloo 2','Kanit',sans-serif; font-weight: 800; font-size: 16px; color: #4a7a94; margin-bottom: 14px; }
+  .help-section { margin-bottom: 12px; }
+  .help-h { font-family: 'Baloo 2','Kanit',sans-serif; font-weight: 700; font-size: 13px; color: #6a5240; margin-bottom: 3px; }
+  .help-p { font-size: 12.5px; color: #a68a70; line-height: 1.5; }
+
+  /* ---------- Character creation ---------- */
+  #char-create {
+    position: absolute; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #dce9fb 0%, #f3e6f5 55%, #fdeee0 100%);
+    padding: 16px;
+  }
+  #char-create.hidden { display: none; }
+  #cc-card {
+    width: min(94%, 380px); max-height: 94vh; overflow-y: auto;
+    background: linear-gradient(180deg, #fffaf2, #fdf0dd);
+    border: 4px solid #f5c99b; border-radius: 22px;
+    box-shadow: 0 0 0 3px #ffffffaa, 0 14px 34px rgba(150,110,70,0.3);
+    padding: 18px 20px 22px; text-align: center;
+  }
+  #cc-title {
+    font-family: 'Baloo 2', 'Kanit', sans-serif; font-weight:700; font-size: 12px; color: #e8899e;
+    margin-bottom: 12px; line-height: 1.6;
+  }
+  #cc-preview {
+    background: radial-gradient(circle, #fff8ec 0%, #fdeacb 100%);
+    border: 3px solid #f0c8a0; border-radius: 16px; display: block; margin: 0 auto 8px;
+  }
+  #cc-arrows {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 14px; color: #8a6a4a; font-size: 12px; font-family: 'Kanit', sans-serif;
+  }
+  .cc-arrow {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid #f5c99b;
+    background: #fffdf8; color: #8a6a4a; font-size: 13px; cursor: pointer;
+  }
+  #cc-name {
+    width: 100%; padding: 10px 12px; border-radius: 12px; border: 2px solid #ecd9c0;
+    background: #fffdf8; color: #6a5240; font-family: 'Kanit', sans-serif; font-size: 15px;
+    text-align: center; margin-bottom: 14px;
+  }
+  #cc-name:focus { outline: none; border-color: #e8899e; }
+  .cc-section-label {
+    font-size: 11px; color: #a68a70; text-align: left; margin: 10px 2px 6px;
+    font-weight: 600; letter-spacing: 0.5px;
+  }
+  .cc-swatch-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .cc-swatch {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; box-shadow: 0 2px 4px rgba(150,110,70,0.25);
+  }
+  .cc-swatch.selected { border-color: #e8899e; transform: scale(1.12); }
+  .cc-gender-pill {
+    padding: 8px 18px; border-radius: 20px; cursor: pointer; font-family: 'Kanit', sans-serif;
+    font-size: 14px; font-weight: 600; border: 2px solid #ecd9c0; background: #fffdf8; color: #6a5240;
+  }
+  .cc-gender-pill.selected { border-color: #e8899e; background: #fce4ec; color: #b03a5a; }
+  #cc-start-btn { width: 100%; margin-top: 18px; font-size: 16px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="game-container"></div>
+  <div id="warp-flash"></div>
+
+  <div id="char-create">
+    <div id="cc-card">
+      <div id="cc-title">✨ Create Your Traveler ✨</div>
+      <canvas id="cc-preview" width="90" height="114"></canvas>
+      <div id="cc-arrows">
+        <button class="cc-arrow" id="cc-dir-left">◀</button>
+        <span id="cc-dir-label">Facing: Down</span>
+        <button class="cc-arrow" id="cc-dir-right">▶</button>
+      </div>
+      <input id="cc-name" maxlength="16" placeholder="Enter your name" />
+      <div class="cc-section-label">Style</div>
+      <div class="cc-swatch-row" id="cc-gender-row"></div>
+      <div class="cc-section-label">Skin Tone</div>
+      <div class="cc-swatch-row" id="cc-skin-row"></div>
+      <div class="cc-section-label">Hair Color</div>
+      <div class="cc-swatch-row" id="cc-hair-row"></div>
+      <div class="cc-section-label">Outfit Color</div>
+      <div class="cc-swatch-row" id="cc-outfit-row"></div>
+      <button class="btn" id="cc-start-btn">Start Adventure! 🌟</button>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div id="hud-title-wrap">
+      <div id="hud-title">M.4<br>ENGLISH<br>QUEST</div>
+      <div id="edit-char-btn">✏️ Edit</div>
+      <div id="help-btn">❓ Help</div>
+    </div>
+    <div id="hud-badges"></div>
+    <div id="hud-right">
+      <div id="hud-right-top">
+        <div id="hud-score">SCORE<br><span id="score-val">0</span></div>
+        <button id="sound-toggle">🔊</button>
+      </div>
+      <canvas id="minimap" width="140" height="96"></canvas>
+      <div id="reset-btn">Reset Progress</div>
+    </div>
+  </div>
+
+  <div id="signpost"></div>
+  <div id="hint-toast"></div>
+  <div id="build-stamp">build 2026-08-06 · v11 (gender select + help guide)</div>
+
+  <div id="controls">
+    <div id="joy-zone">
+      <div class="joy-base"></div>
+      <div class="joy-thumb" id="joy-thumb"></div>
+    </div>
+    <div id="action-btn">TALK</div>
+  </div>
+
+  <div id="dialogue-overlay">
+    <div class="dbox" id="dbox"></div>
+  </div>
+
+  <div id="battle-screen">
+    <div id="battle-arena">
+      <div class="battle-side battle-enemy">
+        <div class="battle-nameplate"><span id="battle-enemy-name"></span></div>
+        <div class="hp-bar"><div class="hp-fill hp-full" id="enemy-hp-fill"></div></div>
+        <div class="battle-sprite" id="battle-enemy-sprite"><span id="battle-enemy-emoji" style="font-size:52px;">🧑</span></div>
+      </div>
+      <div class="battle-side battle-player">
+        <div class="battle-sprite" id="battle-player-sprite"><canvas id="battle-player-canvas" width="90" height="114"></canvas></div>
+        <div class="hp-bar"><div class="hp-fill hp-full" id="player-hp-fill"></div></div>
+        <div class="battle-nameplate"><span id="battle-player-name">You</span></div>
+        <div id="combo-badge"></div>
+      </div>
+    </div>
+    <div class="dbox" id="battle-box"></div>
+  </div>
+
+  <div id="victory-screen">
+    <div>
+      <h1>🎉 QUEST COMPLETE! 🎉</h1>
+      <p>You have finished all 8 chapters of your English adventure!</p>
+      <p>Final Score: <span id="final-score">0</span></p>
+      <button class="btn" onclick="location.reload()">Play Again</button>
+    </div>
+  </div>
+
+  <div id="progress-modal">
+    <div id="progress-card">
+      <div id="progress-title">📊 Your Journey</div>
+      <div id="progress-list"></div>
+      <button class="btn" id="progress-close-btn">Close</button>
+    </div>
+  </div>
+
+  <div id="help-modal">
+    <div id="help-card" class="progress-card-style" style="text-align:left;">
+      <div id="help-title" style="text-align:center;">❓ How to Play</div>
+      <div class="help-section">
+        <div class="help-h">🕹️ Move around</div>
+        <div class="help-p">Drag the joystick (bottom-left) or use arrow keys / WASD to walk. The camera follows you smoothly.</div>
+      </div>
+      <div class="help-section">
+        <div class="help-h">🏠 Explore the 8 towns</div>
+        <div class="help-p">Each town = one chapter. Walk through a door to enter its room. A locked door means you haven't mastered the previous chapter yet.</div>
+      </div>
+      <div class="help-section">
+        <div class="help-h">📋 Knowledge boards</div>
+        <div class="help-p">Inside each room, walk near a board and press TALK (bottom-right button) to read vocabulary or grammar notes.</div>
+      </div>
+      <div class="help-section">
+        <div class="help-h">⚔️ Battle guardians</div>
+        <div class="help-p">Bump into a Guardian, Apprentice, or Rival to start a Quiz Battle. Answer correctly to choose an attack move; answer wrong and they counter. Defeat all 3 to master the chapter!</div>
+      </div>
+      <div class="help-section">
+        <div class="help-h">✨ Summon creatures</div>
+        <div class="help-p">Mastering a chapter unlocks its creature companion. Choose one to fight alongside you before any battle.</div>
+      </div>
+      <div class="help-section">
+        <div class="help-h">🌿 Tall grass</div>
+        <div class="help-p">Walking through tall grass patches can trigger a wild quiz encounter — great extra practice, no risk to your progress.</div>
+      </div>
+      <div class="help-section">
+        <div class="help-h">📊 Track your progress</div>
+        <div class="help-p">Tap the badges at the top of the screen anytime to see how many guardians you've defeated in each chapter.</div>
+      </div>
+      <button class="btn" id="help-close-btn" style="width:100%; margin-top:6px;">Got it, let's go! 🌟</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   M.4 ENGLISH QUEST
+   Single-file Phaser 3 top-down RPG covering 8 course units.
+   ========================================================================= */
+
+const TILE = 32;
+const COLS = 56, OVERWORLD_ROWS = 38, ROWS = 56; // extra rows below hold 8 interior rooms
+const T = { GRASS:0, PATH:1, WATER:2, TREE:3, WALL:4, DOOR:5, FLOWER:6, FLOOR:7, TALLGRASS:8 };
+const TOTAL_GUARDIANS = 3; // each chapter has 3 guardians (Guardian, Apprentice, Rival) — defeat all 3 to master it
+
+// ---- 8 unit "towns" — theme colors inspired by a soft Ragnarok/Pokemon palette ----
+const UNITS = [
+  { id:'u1', n:1, creature:'Moodling', color:0xf0a8ba, dark:0xc9829a, name:'Feelings Village',   icon:'😊', topic:'-ed / -ing adjectives & Present Perfect Continuous',
+    vocab: [
+      {w:'excited', t:'ตื่นเต้น', icon:'😆'}, {w:'exciting', t:'น่าตื่นเต้น', icon:'🎉'},
+      {w:'bored', t:'เบื่อ', icon:'😑'}, {w:'boring', t:'น่าเบื่อ', icon:'🥱'},
+      {w:'interested', t:'สนใจ', icon:'🤔'}, {w:'confused', t:'สับสน', icon:'😵'},
+    ],
+    grammar: { title:'Present Perfect Continuous', desc:"have/has + been + V-ing — an action that started in the past and is still happening now.",
+      diagram: { type:'timeline', startLabel:'started', nowLabel:'NOW', example:'She has been studying English since 2022.' } } },
+  { id:'u2', n:2, creature:'Cheerio', color:0xf0c99a, dark:0xc9a172, name:'Mood Meadow',       icon:'🙂', topic:'Feelings vocabulary & Past Perfect Continuous',
+    vocab: [
+      {w:'cheerful', t:'ร่าเริง', icon:'😄'}, {w:'anxious', t:'กังวล', icon:'😰'},
+      {w:'confident', t:'มั่นใจ', icon:'😎'}, {w:'hopeful', t:'มีความหวัง', icon:'🌈'},
+      {w:'careless', t:'สะเพร่า', icon:'🤦'}, {w:'lazy', t:'ขี้เกียจ', icon:'🛌'},
+    ],
+    grammar: { title:'Past Perfect Continuous', desc:"had + been + V-ing — an action in progress before another past action happened.",
+      diagram: { type:'twopast', beforeLabel:'had been studying', pastLabel:'exam began', example:'They had been studying before the exam began.' } } },
+  { id:'u3', n:3, creature:'Voyagle', color:0xa8cfe2, dark:0x7fa6ba, name:'Traveler\'s Cove',  icon:'🧳', topic:'Travel & leisure vocab, Adverbs of Certainty',
+    vocab: [
+      {w:'check out', t:'ลองดู', icon:'👀'}, {w:'hang out', t:'ไปเที่ยวเล่น', icon:'🚶'},
+      {w:'gallery', t:'ห้องแสดงศิลปะ', icon:'🖼️'}, {w:'attractions', t:'สถานที่ท่องเที่ยว', icon:'🗺️'},
+      {w:'reservation', t:'การจอง', icon:'📅'}, {w:'celebration', t:'งานฉลอง', icon:'🎊'},
+    ],
+    grammar: { title:'Adverbs of Certainty', desc:"How sure are you? Use these adverbs to show your level of certainty.",
+      diagram: { type:'scale', points:[
+        {label:'maybe', pct:50}, {label:'probably', pct:75}, {label:'definitely', pct:95}, {label:'certainly', pct:98},
+      ] } } },
+  { id:'u4', n:4, creature:'Suitmon', color:0xc7b8e6, dark:0x9d8ec2, name:'Career Citadel',    icon:'💼', topic:'Careers vocab, Reflexive pronouns, so/such',
+    vocab: [
+      {w:'dentist', t:'ทันตแพทย์', icon:'🦷'}, {w:'lawyer', t:'ทนายความ', icon:'⚖️'},
+      {w:'politician', t:'นักการเมือง', icon:'🏛️'}, {w:'businessman', t:'นักธุรกิจ', icon:'💼'},
+      {w:'soldier', t:'ทหาร', icon:'🎖️'}, {w:'athlete', t:'นักกีฬา', icon:'🏃'},
+    ],
+    grammar: { title:'Reflexive Pronouns & so/such', desc:"Use a reflexive pronoun when the subject and object are the same person.",
+      diagram: { type:'loop', subject:'She', pronoun:'herself', example:'She fixed the computer by herself.' } } },
+  { id:'u5', n:5, creature:'Wrenchling', color:0xe8cf9e, dark:0xbfa473, name:'Fix-It Hamlet',     icon:'🛠️', topic:'DIY vocab & Passive Voice',
+    vocab: [
+      {w:'plumber', t:'ช่างประปา', icon:'🔧'}, {w:'leak', t:'รอยรั่ว', icon:'💧'},
+      {w:'pipe', t:'ท่อ', icon:'🚰'}, {w:'hire', t:'จ้าง', icon:'🤝'},
+      {w:'hole', t:'รู', icon:'⚫'}, {w:'carpet', t:'พรม', icon:'🟫'},
+    ],
+    grammar: { title:'Passive Voice', desc:"be + past participle — used when the action matters more than who did it.",
+      diagram: { type:'swap', activeSubj:'Helen', activeVerb:'fixed', activeObj:'the TV',
+        passiveSubj:'The TV', passiveVerb:'was fixed', passiveAgent:'by Helen' } } },
+  { id:'u6', n:6, creature:'Leafkin', color:0xa8d4b6, dark:0x7fac8d, name:'Green Grove',       icon:'🌱', topic:'Environment vocab, too/enough, no longer',
+    vocab: [
+      {w:'recycle', t:'รีไซเคิล', icon:'♻️'}, {w:'preserve', t:'ดูแลรักษา', icon:'🌳'},
+      {w:'protect', t:'ปกป้อง', icon:'🛡️'}, {w:'reduce', t:'ลด', icon:'📉'},
+      {w:'natural', t:'ธรรมชาติ', icon:'🌿'}, {w:'pollution', t:'มลพิษ', icon:'🏭'},
+    ],
+    grammar: { title:'too / enough', desc:"too + adjective = more than needed. adjective + enough = just the right amount.",
+      diagram: { type:'gauge', tooLabel:'too heavy ✗', enoughLabel:'light enough ✓' } } },
+  { id:'u7', n:7, creature:'Paintail', color:0xe6b8d9, dark:0xbd8ead, name:'Hobby Hollow',      icon:'🎨', topic:'Hobbies vocab & Comparative/Superlative adverbs',
+    vocab: [
+      {w:'creative', t:'มีความคิดสร้างสรรค์', icon:'🎨'}, {w:'complicated', t:'ซับซ้อน', icon:'🧩'},
+      {w:'fond of', t:'ชื่นชอบ', icon:'❤️'}, {w:'photography', t:'การถ่ายภาพ', icon:'📷'},
+      {w:'skateboarding', t:'เล่นสเก็ตบอร์ด', icon:'🛹'}, {w:'amusing', t:'น่าขบขัน', icon:'😂'},
+    ],
+    grammar: { title:'Comparative & Superlative Adverbs', desc:"well → better → the best. Use -er/more for 2, the -est/most for 3+.",
+      diagram: { type:'ladder', steps:[{label:'well', tag:''},{label:'better', tag:'(2 things)'},{label:'the best', tag:'(3+ things)'}] } } },
+  { id:'u8', n:8, creature:'Ringlet', color:0xc7d99e, dark:0x9db073, name:'Hangout Harbor',    icon:'📞', topic:'Phrasal verbs "hang" & time clauses',
+    vocab: [
+      {w:'hang out', t:'ไปเที่ยวกับเพื่อน', icon:'👯'}, {w:'hang on', t:'รอสักครู่', icon:'✋'},
+      {w:'hang up', t:'วางสาย', icon:'📴'}, {w:'hang in there', t:'อดทนไว้ สู้ๆ', icon:'💪'},
+      {w:'hang together', t:'ร่วมมือกัน', icon:'🤝'},
+    ],
+    grammar: { title:'Time Clauses of Obligation', desc:"When / Whenever / After / While / Every time + clause, + main clause with must/have to.",
+      diagram: { type:'flow', steps:['When you meet my parents', 'you will have to be respectful'] } } },
+];
+const THEME = {}; UNITS.forEach(u=>THEME[u.id]=u);
+
+// ---- Content banks — drawn from the 8 uploaded unit slide decks ----
+const BANK = {
+  u1: [
+    { type:'mcq', prompt:"Choose the correct word: I'm really ______ about the concert tonight!", choices:["excited","exciting","excite","excitement"], correct:0 },
+    { type:'mcq', prompt:"Choose the correct word: The movie was so ______ that everyone fell asleep.", choices:["bored","boring","bore","boredom"], correct:1 },
+    { type:'grammar', prompt:"Somchai is exhausted because he ______ on his biology project since 8:00 AM.", choices:["has worked","has been working","is working","was working"], correct:1 },
+    { type:'grammar', prompt:"Don't forget your umbrella; it ______ heavily all afternoon.", choices:["has rained","has been raining","rains","rained"], correct:1 },
+    { type:'listen', text:"I have been practicing the guitar for three hours.", q:"What has the speaker been doing?", choices:["Playing football","Practicing the guitar","Watching TV","Doing homework"], correct:1 },
+    { type:'unscramble', sentence:"She has been studying English for two years." },
+  ],
+  u2: [
+    { type:'mcq', prompt:"Which word means 'feeling worried or nervous'?", choices:["cheerful","anxious","confident","hopeful"], correct:1 },
+    { type:'mcq', prompt:"Which word describes someone who is sure of themselves?", choices:["careless","lazy","confident","anxious"], correct:2 },
+    { type:'grammar', prompt:"He ______ when the coffee spilled.", choices:["celebrates","was celebrating","had been celebrating","celebrated"], correct:2 },
+    { type:'grammar', prompt:"We ______ for 20 minutes before we ate dinner.", choices:["swim","had been swimming","were swimming","swam"], correct:1 },
+    { type:'listen', text:"They had been studying before the exam finally began.", q:"What had they been doing?", choices:["Sleeping","Studying","Eating","Playing games"], correct:1 },
+    { type:'unscramble', sentence:"I had been waiting for an hour when the bus arrived." },
+  ],
+  u3: [
+    { type:'mcq', prompt:"'ลองดู' (to try/look at something) in English is...", choices:["hang out","check out","tryout","workout"], correct:1 },
+    { type:'mcq', prompt:"'ศูนย์กีฬา' in English is...", choices:["gallery","sports center","attractions","artwork"], correct:1 },
+    { type:'mcq', prompt:"'การจอง' (booking) in English is...", choices:["celebration","reservation","guest house","marathon"], correct:1 },
+    { type:'grammar', prompt:"She ______ join the meeting, but she isn't sure yet. (about 50% sure)", choices:["definitely","maybe","certainly","never"], correct:1 },
+    { type:'grammar', prompt:"They ______ come to the party; they already confirmed. (very sure)", choices:["maybe","probably","definitely","hardly"], correct:2 },
+    { type:'unscramble', sentence:"We will definitely visit the art gallery this weekend." },
+  ],
+  u4: [
+    { type:'mcq', prompt:"'ทันตแพทย์' (tooth doctor) in English is...", choices:["lawyer","dentist","politician","soldier"], correct:1 },
+    { type:'mcq', prompt:"'นักธุรกิจ' in English is...", choices:["athlete","director","businessman","employee"], correct:2 },
+    { type:'grammar', prompt:"She fixed the computer by ______.", choices:["herself","himself","itself","themselves"], correct:0 },
+    { type:'grammar', prompt:"I have ______ much homework tonight!", choices:["so","such","so many","such a"], correct:0 },
+    { type:'listen', text:"He wants to become a politician after college.", q:"What career does he want?", choices:["Dentist","Politician","Soldier","Athlete"], correct:1 },
+    { type:'unscramble', sentence:"I finished the whole project all by myself." },
+  ],
+  u5: [
+    { type:'mcq', prompt:"'ช่างประปา' in English is...", choices:["carpenter","plumber","electrician","technician"], correct:1 },
+    { type:'mcq', prompt:"'รั่ว' (a small crack that lets water out) in English is...", choices:["leak","gap","hole","frame"], correct:0 },
+    { type:'grammar', prompt:"The television ______ by Helen.", choices:["fixed","was fixed","fixes","is fixing"], correct:1 },
+    { type:'grammar', prompt:"The equipment ______ by a repairman next week.", choices:["will examine","will be examined","examines","was examining"], correct:1 },
+    { type:'listen', text:"A qualified expert was called to look at the house.", q:"Who was called?", choices:["A student","A qualified expert","A neighbor","A police officer"], correct:1 },
+    { type:'unscramble', sentence:"The broken mirror has not been replaced yet." },
+  ],
+  u6: [
+    { type:'mcq', prompt:"'รีไซเคิล' in English is...", choices:["reduce","recycle","preserve","protect"], correct:1 },
+    { type:'mcq', prompt:"Which word means 'to keep something safe from harm'?", choices:["inform","preserve","increase","claim"], correct:1 },
+    { type:'grammar', prompt:"This bag is ______ heavy for me to carry.", choices:["enough","too","so","such"], correct:1 },
+    { type:'grammar', prompt:"He is old ______ to vote now.", choices:["too","so","enough","very"], correct:2 },
+    { type:'grammar', prompt:"Which sentence means 'He doesn't play piano anymore'?", choices:["He no longer plays piano.","He always plays piano.","He never played piano.","He is playing piano now."], correct:0 },
+    { type:'unscramble', sentence:"We should protect the environment for the future." },
+  ],
+  u7: [
+    { type:'mcq', prompt:"'มีความคิดสร้างสรรค์' in English is...", choices:["complicated","creative","amusing","fond of"], correct:1 },
+    { type:'mcq', prompt:"'am into (something)' means...", choices:["I dislike it","I am interested in it","I am tired of it","I am afraid of it"], correct:1 },
+    { type:'grammar', prompt:"She sings ______ than her sister. (well)", choices:["gooder","best","better","more good"], correct:2 },
+    { type:'grammar', prompt:"Among all the players, he performed ______. (well)", choices:["the best","better","the goodest","more good"], correct:0 },
+    { type:'listen', text:"Photography is my favorite hobby because it is very creative.", q:"Why does the speaker like photography?", choices:["It is cheap","It is creative","It is easy","It is fast"], correct:1 },
+    { type:'unscramble', sentence:"He is more interested in photography than painting." },
+  ],
+  u8: [
+    { type:'mcq', prompt:"What does 'hang on' mean?", choices:["Say goodbye","Wait a moment","Get angry","Go home"], correct:1 },
+    { type:'mcq', prompt:"What does 'hang out' mean?", choices:["Spend time relaxing with friends","End a phone call","Give up","Work hard"], correct:0 },
+    { type:'mcq', prompt:"What does 'hang in there' mean?", choices:["Stay strong, don't give up","Hang up clothes","Leave quickly","Feel bored"], correct:0 },
+    { type:'unscramble', sentence:"When you meet my parents, you will have to be respectful." },
+    { type:'unscramble', sentence:"Whenever you see your neighbors, you have to greet them." },
+    { type:'speak', sentence:"You must not order a cappuccino after a meal." },
+  ],
+};
+
+// ---- Character customization options ----
+const GENDER_OPTIONS = [
+  { id:'a', label:'♂ Style A' },
+  { id:'b', label:'♀ Style B' },
+];
+const SKIN_OPTIONS = ['#ffe6cc','#ffdfc0','#f0c090','#c98a5a','#8a5a3a'];
+const HAIR_OPTIONS = ['#3a2a20','#7a5a42','#c98a4a','#e8c878','#8a4a6a','#4a4a4a','#e0e0e0'];
+const OUTFIT_OPTIONS = [
+  { name:'Sky Blue', light:'#a8c8e8', dark:'#82a8d4' },
+  { name:'Mint',     light:'#b8e8c8', dark:'#8ecfa4' },
+  { name:'Peach',    light:'#ffd3b8', dark:'#f0a878' },
+  { name:'Lavender', light:'#d6c4f0', dark:'#b8a0dc' },
+  { name:'Rose',     light:'#f5b8cf', dark:'#e08aa8' },
+  { name:'Lemon',    light:'#fff0a8', dark:'#e8d478' },
+];
+
+const PROFILE_KEY = 'm4eq_profile_v1';
+const PlayerProfile = {
+  name: 'Traveler',
+  custom: { gender:'a', skin: SKIN_OPTIONS[1], hair: HAIR_OPTIONS[1], shirt: OUTFIT_OPTIONS[0].light, shirtDark: OUTFIT_OPTIONS[0].dark },
+};
+function loadProfile(){
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.name) PlayerProfile.name = data.name;
+    if (data.custom) Object.assign(PlayerProfile.custom, data.custom);
+  } catch(e){}
+}
+function saveProfile(){
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(PlayerProfile)); } catch(e){}
+}
+
+// ---- Global state ----
+const State = {
+  score: 0,
+  completions: {}, // total correct answers per zone — shown as a stat, no longer gates mastery
+  defeated: {},     // per zone: array of guardian keys ('main'/'apprentice'/'rival') defeated
+  usedIdx: {},
+  lastSummon: null, // remembers the last creature chosen, used automatically for wild encounters
+  dialogueOpen: false,
+};
+UNITS.forEach(u=>{ State.completions[u.id]=0; State.defeated[u.id]=[]; State.usedIdx[u.id]=new Set(); });
+
+function isUnlocked(unitId){
+  const idx = UNITS.findIndex(u=>u.id===unitId);
+  if (idx<=0) return true;
+  return isMastered(UNITS[idx-1].id);
+}
+function isMastered(unitId){ return (State.defeated[unitId]||[]).length >= TOTAL_GUARDIANS; }
+
+function defeatGuardian(zone, guardianKey){
+  if (!State.defeated[zone]) State.defeated[zone] = [];
+  const wasMastered = isMastered(zone);
+  if (!State.defeated[zone].includes(guardianKey)) {
+    State.defeated[zone].push(guardianKey);
+    Sound.badge();
+  }
+  refreshBadgeStates();
+  saveProgress();
+  if (!wasMastered && isMastered(zone)) {
+    const idx = UNITS.findIndex(u=>u.id===zone);
+    if (idx>=0 && idx<UNITS.length-1) {
+      setTimeout(()=>showHint('🔓 Chapter '+UNITS[idx].n+' mastered! Chapter '+UNITS[idx+1].n+' unlocked!'), 700);
+    }
+  }
+  if (UNITS.every(u=>isMastered(u.id))) {
+    setTimeout(()=>{
+      document.getElementById('final-score').textContent = State.score;
+      document.getElementById('victory-screen').classList.add('show');
+      spawnConfetti();
+    }, 400);
+  }
+}
+
+function refreshBadgeStates(){
+  UNITS.forEach(u=>{
+    const el = document.getElementById('badge-'+u.id);
+    if (!el) return;
+    const span = el.querySelector('span');
+    el.classList.remove('locked','done');
+    if (!isUnlocked(u.id)) { el.classList.add('locked'); if (span) span.textContent = '🔒'; }
+    else if (isMastered(u.id)) { el.classList.add('done'); if (span) span.textContent = '✓'; }
+    else if (span) { span.textContent = u.n; }
+  });
+}
+
+function openProgressModal(){
+  Sound.click();
+  const list = document.getElementById('progress-list');
+  list.innerHTML = UNITS.map(u=>{
+    const locked = !isUnlocked(u.id);
+    const mastered = isMastered(u.id);
+    const count = (State.defeated[u.id]||[]).length;
+    const status = locked ? '🔒 Locked' : (mastered ? `✓ Mastered · ${u.creature} unlocked!` : `${count}/${TOTAL_GUARDIANS} guardians defeated`);
+    const cls = locked ? 'locked' : (mastered ? 'mastered' : '');
+    return `<div class="progress-row ${cls}">
+      <div class="progress-row-icon">${locked ? '🔒' : u.icon}</div>
+      <div class="progress-row-name">Ch.${u.n} ${u.name}</div>
+      <div class="progress-row-status">${status}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('progress-modal').classList.add('show');
+}
+
+function openHelpModal(){
+  Sound.click();
+  document.getElementById('help-modal').classList.add('show');
+}
+
+// ---- Save / load progress (this file runs as a standalone page, so
+//      localStorage persists a student's badges and score between visits) ----
+const SAVE_KEY = 'm4eq_save_v3';
+function saveProgress(){
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ score: State.score, completions: State.completions, defeated: State.defeated }));
+  } catch(e){}
+}
+function loadProgress(){
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (typeof data.score === 'number') State.score = data.score;
+    if (data.completions) UNITS.forEach(u=>{ if (typeof data.completions[u.id]==='number') State.completions[u.id] = data.completions[u.id]; });
+    if (data.defeated) UNITS.forEach(u=>{ if (Array.isArray(data.defeated[u.id])) State.defeated[u.id] = data.defeated[u.id]; });
+  } catch(e){}
+}
+function resetProgress(){
+  State.score = 0;
+  UNITS.forEach(u=>{ State.completions[u.id] = 0; State.defeated[u.id] = []; State.usedIdx[u.id] = new Set(); });
+  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+  document.getElementById('score-val').textContent = 0;
+  refreshBadgeStates();
+  document.getElementById('victory-screen').classList.remove('show');
+}
+
+// ---- Sound manager (Web Audio API — no external audio files needed) ----
+const Sound = (function(){
+  let ctx = null;
+  let muted = (function(){ try { return localStorage.getItem('m4eq_muted')==='1'; } catch(e){ return false; } })();
+  function ensureCtx(){
+    if (!ctx) { try { ctx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+  }
+  function tone(freq, dur, type, vol, delay){
+    if (muted) return;
+    ensureCtx(); if (!ctx) return;
+    const t0 = ctx.currentTime + (delay||0);
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(vol||0.12, t0+0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0+dur+0.03);
+  }
+  let lastStep = 0;
+  return {
+    unlock(){ ensureCtx(); },
+    click(){ tone(520,0.06,'square',0.07); },
+    correct(){ tone(660,0.11,'sine',0.13); tone(880,0.14,'sine',0.12,0.09); tone(1108,0.18,'sine',0.11,0.18); },
+    wrong(){ tone(200,0.22,'sawtooth',0.09); },
+    warp(){ tone(320,0.28,'sine',0.09); tone(480,0.22,'sine',0.07,0.07); },
+    footstep(){
+      const now = performance.now();
+      if (now - lastStep < 260) return;
+      lastStep = now;
+      tone(140,0.035,'square',0.025);
+    },
+    badge(){ tone(523,0.1,'sine',0.12); tone(659,0.1,'sine',0.12,0.1); tone(784,0.16,'sine',0.12,0.2); tone(1047,0.22,'sine',0.12,0.32); },
+    toggleMute(){ muted = !muted; try { localStorage.setItem('m4eq_muted', muted?'1':'0'); } catch(e){} return muted; },
+    isMuted(){ return muted; },
+  };
+})();
+
+function pickCard(zone) {
+  const bank = BANK[zone];
+  let used = State.usedIdx[zone];
+  if (used.size >= bank.length) used.clear();
+  let idx;
+  do { idx = Math.floor(Math.random()*bank.length); } while (used.has(idx) && used.size < bank.length);
+  used.add(idx);
+  return bank[idx];
+}
+
+function addScore(pts) {
+  State.score += pts;
+  document.getElementById('score-val').textContent = State.score;
+  saveProgress();
+}
+
+function buildBadgeHUD(){
+  const c = document.getElementById('hud-badges');
+  c.innerHTML = '';
+  UNITS.forEach(u=>{
+    const el = document.createElement('div');
+    el.className = 'badge'; el.id = 'badge-'+u.id;
+    el.innerHTML = u.icon + '<span>'+u.n+'</span>';
+    c.appendChild(el);
+  });
+}
+
+function recordCompletion(zone, correct) {
+  if (correct) State.completions[zone] = (State.completions[zone]||0) + 1;
+  saveProgress();
+}
+
+function spawnConfetti(){
+  const colors = ['#ffd166','#8bd98b','#8fd6ff','#ffa8b8','#c9e07a','#b6a8ff'];
+  for (let i=0;i<50;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDuration = (2.2 + Math.random()*1.6) + 's';
+    el.style.animationDelay = (Math.random()*0.6) + 's';
+    document.getElementById('app').appendChild(el);
+    setTimeout(()=>el.remove(), 4600);
+  }
+}
+
+function spawnStarBurst(){
+  const glyphs = ['⭐','✨','🌟'];
+  for (let i=0;i<10;i++){
+    const el = document.createElement('div');
+    el.className = 'star-burst';
+    el.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    const angle = (Math.PI*2*i)/10 + Math.random()*0.4;
+    const dist = 70 + Math.random()*50;
+    el.style.setProperty('--sx', Math.cos(angle)*dist + 'px');
+    el.style.setProperty('--sy', Math.sin(angle)*dist + 'px');
+    el.style.setProperty('--sr', (Math.random()*80-40) + 'deg');
+    document.getElementById('app').appendChild(el);
+    setTimeout(()=>el.remove(), 800);
+  }
+}
+
+function showSignpost(zone){
+  const th = THEME[zone];
+  const el = document.getElementById('signpost');
+  el.innerHTML = th.icon+' '+th.name+'<br><span style="font-size:8px; color:#ffe8b8;">Chapter '+th.n+'</span>';
+  el.classList.add('show');
+  clearTimeout(showSignpost._t);
+  showSignpost._t = setTimeout(()=>el.classList.remove('show'), 2400);
+}
+
+const minimapCanvas = document.getElementById('minimap');
+const mctx = minimapCanvas.getContext('2d');
+function drawMinimap(){
+  if (!window.__player || !window.__towns) return;
+  const w = minimapCanvas.width, h = minimapCanvas.height;
+  mctx.clearRect(0,0,w,h);
+  const worldW = COLS*TILE, worldH = ROWS*TILE;
+  const sx = w/worldW, sy = h/worldH;
+  mctx.strokeStyle = 'rgba(255,255,255,0.22)'; mctx.lineWidth = 2;
+  mctx.beginPath();
+  mctx.moveTo(3*TILE*sx, 19*TILE*sy);
+  mctx.lineTo((COLS-4)*TILE*sx, 19*TILE*sy);
+  mctx.stroke();
+  window.__towns.forEach(t=>{
+    const th = THEME[t.unit];
+    const px = t.guardC*TILE*sx, py = t.guardR*TILE*sy;
+    const done = isMastered(t.unit);
+    mctx.beginPath();
+    mctx.fillStyle = done ? ('#'+th.color.toString(16).padStart(6,'0')) : 'rgba(255,255,255,0.4)';
+    mctx.arc(px,py,4,0,Math.PI*2); mctx.fill();
+    if (done) { mctx.strokeStyle = '#fff8ec'; mctx.lineWidth = 1; mctx.stroke(); }
+  });
+  mctx.fillStyle = '#ffffff';
+  mctx.beginPath();
+  mctx.arc(window.__player.x*sx, window.__player.y*sy, 3, 0, Math.PI*2);
+  mctx.fill();
+}
+
+function showHint(msg) {
+  const el = document.getElementById('hint-toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showHint._t);
+  showHint._t = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* =========================================================================
+   MAP GENERATION — bigger world, 8 towns (4 south route, 4 north route)
+   connected by a central highway, plus decorative nature, plus 8 indoor
+   rooms (reached by walking onto a building's door) each holding a
+   knowledge board and a challenge guardian.
+   ========================================================================= */
+const HIGHWAY_ROW = 19;
+const ROOM_W = 9, ROOM_H = 7, ROOM_GAP = 2, ROOM_START_COL = 4, ROOM_START_ROW = 39;
+
+function buildMap() {
+  const grid = [];
+  const zoneGrid = [];
+  for (let r=0;r<ROWS;r++){
+    const row=[], zrow=[];
+    for (let c=0;c<COLS;c++){ row.push(T.GRASS); zrow.push(null); }
+    grid.push(row); zoneGrid.push(zrow);
+  }
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
+    if (r===0||c===0||r===ROWS-1||c===COLS-1) grid[r][c]=T.TREE;
+  }
+
+  for (let c=3;c<=COLS-4;c++) grid[HIGHWAY_ROW][c] = T.PATH;
+
+  const clusters = [8, 22, 36, 50]; // column centers, 4 towns per route
+  const towns = []; // {unit, doorR, doorC, outsideR, outsideC}
+
+  // Bottom route: Units 1-4, buildings south of highway
+  clusters.forEach((cc, i)=>{
+    const unit = UNITS[i]; // u1..u4
+    const topRow = 28, botRow = 31;
+    for (let r=topRow;r<=botRow;r++) for (let c=cc-2;c<=cc+2;c++) { grid[r][c]=T.WALL; zoneGrid[r][c]=unit.id; }
+    grid[topRow][cc] = T.DOOR; zoneGrid[topRow][cc] = unit.id;
+    for (let r=HIGHWAY_ROW+1;r<topRow;r++) grid[r][cc]=T.PATH;
+    towns.push({unit: unit.id, doorR: topRow, doorC: cc, outsideR: HIGHWAY_ROW+1, outsideC: cc});
+  });
+
+  // Top route: Units 5-8, buildings north of highway
+  clusters.forEach((cc, i)=>{
+    const unit = UNITS[i+4]; // u5..u8
+    const topRow = 4, botRow = 7;
+    for (let r=topRow;r<=botRow;r++) for (let c=cc-2;c<=cc+2;c++) { grid[r][c]=T.WALL; zoneGrid[r][c]=unit.id; }
+    grid[botRow][cc] = T.DOOR; zoneGrid[botRow][cc] = unit.id;
+    for (let r=botRow+1;r<HIGHWAY_ROW;r++) grid[r][cc]=T.PATH;
+    towns.push({unit: unit.id, doorR: botRow, doorC: cc, outsideR: HIGHWAY_ROW-1, outsideC: cc});
+  });
+
+  // decorative ponds
+  [[11,14],[26,42],[14,46]].forEach(([r,c])=>{
+    for (let dr=0; dr<2; dr++) for (let dc=0; dc<3; dc++){
+      if (grid[r+dr] && grid[r+dr][c+dc]===T.GRASS) grid[r+dr][c+dc]=T.WATER;
+    }
+  });
+
+  // flower clusters scattered around open grass
+  const flowerSpots = [
+    [10,4],[10,30],[33,10],[33,30],[9,20],[30,46],[13,52],[24,4],[24,52],[16,36],[10,44]
+  ];
+  flowerSpots.forEach(([r,c])=>{ if (grid[r] && grid[r][c]===T.GRASS) grid[r][c]=T.FLOWER; });
+
+  // tall grass patches — walking through these can trigger a wild quiz encounter
+  const tallGrassPatches = [
+    [9,11,13,16], [9,25,13,30], [9,39,13,44],
+    [24,11,27,16], [24,25,27,30], [24,39,27,44],
+  ];
+  tallGrassPatches.forEach(([r0,c0,r1,c1])=>{
+    for (let r=r0;r<=r1;r++) for (let c=c0;c<=c1;c++){
+      if (grid[r] && grid[r][c]===T.GRASS) grid[r][c]=T.TALLGRASS;
+    }
+  });
+
+  // scattered trees for texture inside the overworld only (kept off the interior strip)
+  const rng = mulberry32(1337);
+  for (let i=0;i<70;i++){
+    const r = 2 + Math.floor(rng()*(OVERWORLD_ROWS-4));
+    const c = 2 + Math.floor(rng()*(COLS-4));
+    if (grid[r][c]===T.GRASS) grid[r][c]=T.TREE;
+  }
+
+  // Seal the overworld off from the interior strip below it
+  for (let c=0;c<COLS;c++){ grid[OVERWORLD_ROWS-1][c]=T.TREE; grid[OVERWORLD_ROWS][c]=T.TREE; }
+
+  // ---- Interior rooms: one per unit, laid out in a 4x2 grid ----
+  const rooms = [];
+  const doorTiles = {}; // "r,c" -> unit  (outdoor door -> enter room)
+  const exitTiles = {}; // "r,c" -> unit  (indoor exit -> leave room)
+
+  UNITS.forEach((u, i)=>{
+    const cs = i % 4, rs = Math.floor(i/4);
+    const left = ROOM_START_COL + cs*(ROOM_W+ROOM_GAP);
+    const top = ROOM_START_ROW + rs*(ROOM_H+ROOM_GAP);
+    const centerCol = left + Math.floor(ROOM_W/2);
+
+    for (let r=top; r<top+ROOM_H; r++){
+      for (let c=left; c<left+ROOM_W; c++){
+        const isBorder = (r===top || r===top+ROOM_H-1 || c===left || c===left+ROOM_W-1);
+        grid[r][c] = isBorder ? T.WALL : T.FLOOR;
+        zoneGrid[r][c] = u.id;
+      }
+    }
+    const exitR = top+ROOM_H-1, exitC = centerCol;
+    grid[exitR][exitC] = T.DOOR; // visually a door, functions as the exit
+    zoneGrid[exitR][exitC] = u.id;
+    exitTiles[exitR+','+exitC] = u.id;
+
+    const town = towns.find(t=>t.unit===u.id);
+    doorTiles[town.doorR+','+town.doorC] = u.id;
+
+    rooms.push({
+      unit: u.id,
+      vocabR: top+1, vocabC: centerCol-2,
+      grammarR: top+1, grammarC: centerCol+2,
+      guardR: top+4, guardC: centerCol,
+      guard2R: top+3, guard2C: centerCol-2,
+      guard3R: top+3, guard3C: centerCol+2,
+      enterR: top+2, enterC: centerCol, // well clear of the exit door so entering doesn't immediately re-trigger it
+      exitR, exitC,
+    });
+  });
+
+  return {
+    grid, zoneGrid, towns, rooms, doorTiles, exitTiles,
+    spawn: { col: clusters[1]+3, row: HIGHWAY_ROW },
+  };
+}
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* =========================================================================
+   TEXTURE GENERATION — soft Ragnarok/Pokemon-inspired canvas sprites
+   ========================================================================= */
+function makeTex(scene, key, w, h, drawFn) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  drawFn(ctx, w, h);
+  scene.textures.addCanvas(key, c);
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function genTextures(scene) {
+  // Grass — dusty sage, painted with soft organic blobs instead of hard dots
+  makeTex(scene, 'grass', TILE, TILE, (ctx,w,h)=>{
+    const g = ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,'#bdd9ae'); g.addColorStop(1,'#a3c898');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath(); ctx.ellipse(10,9,8,5,0.3,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(120,160,110,0.16)';
+    ctx.beginPath(); ctx.ellipse(23,24,9,5,-0.4,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.ellipse(25,7,5,3,0.2,0,Math.PI*2); ctx.fill();
+  });
+  // Path — warm cream stone
+  makeTex(scene, 'path', TILE, TILE, (ctx,w,h)=>{
+    const g = ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#f5e9d3'); g.addColorStop(1,'#e9d8b8');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = 'rgba(200,170,120,0.22)';
+    for (let i=0;i<4;i++){ ctx.beginPath(); ctx.ellipse(7+i*7,9+((i*8)%18),3.4,2.2,0,0,Math.PI*2); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.beginPath(); ctx.ellipse(9,22,4,2.4,0.3,0,Math.PI*2); ctx.fill();
+  });
+  // Water — dreamy powder blue with soft shimmer
+  makeTex(scene, 'water', TILE, TILE, (ctx,w,h)=>{
+    const g = ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#bfe1ee'); g.addColorStop(1,'#93c4dc');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(4,11); ctx.quadraticCurveTo(16,6,28,11); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4,23); ctx.quadraticCurveTo(16,18,28,23); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.arc(24,8,1.6,0,Math.PI*2); ctx.fill();
+  });
+  // Tree — puffy storybook canopy, soft mint-sage with painterly highlights
+  makeTex(scene, 'tree', TILE, TILE+10, (ctx,w,h)=>{
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = 'rgba(70,90,60,0.16)';
+    ctx.beginPath(); ctx.ellipse(w/2, h-6, 11, 4, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#b58a5e'; ctx.fillRect(w/2-3, h-22, 6, 16);
+    const grd = ctx.createRadialGradient(w/2-5, h-34, 3, w/2, h-29, 17);
+    grd.addColorStop(0,'#d7ecc4'); grd.addColorStop(0.55,'#a8d19a'); grd.addColorStop(1,'#7fb377');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(w/2, h-30, 15, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w/2-8, h-26, 9, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w/2+8, h-26, 9, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath(); ctx.ellipse(w/2-6, h-38, 5, 3, 0.4, 0, Math.PI*2); ctx.fill();
+  });
+  // Flower patch — pastel storybook blossoms
+  makeTex(scene, 'flower', TILE, TILE, (ctx,w,h)=>{
+    const g = ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,'#bdd9ae'); g.addColorStop(1,'#a3c898');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+    const colors = ['#f5b8cf','#ffe6a8','#ffffff','#d6c4f0'];
+    for (let i=0;i<4;i++) {
+      const cx = 7+((i*7)%22), cy = 9+((i*11)%16);
+      ctx.fillStyle = colors[i%colors.length];
+      for (let a=0;a<5;a++) {
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a*1.256)*3, cy + Math.sin(a*1.256)*3, 2.3, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.fillStyle='#f5d27a'; ctx.beginPath(); ctx.arc(cx,cy,1.5,0,Math.PI*2); ctx.fill();
+    }
+  });
+  // Tall grass — deeper green with wavy blades, hides wild quiz encounters
+  makeTex(scene, 'tallgrass', TILE, TILE, (ctx,w,h)=>{
+    const g = ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#6fb374'); g.addColorStop(1,'#4c8f52');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle = '#3a6f40'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (let i=0;i<8;i++){
+      const bx = 3 + ((i*3.8) % (w-6));
+      const by = h - 3 - ((i*5) % 8);
+      const lean = (i%2===0) ? 4 : -4;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(bx+lean*0.6, by-8, bx+lean, by-15);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.ellipse(w*0.3,h*0.3,6,3,0,0,Math.PI*2); ctx.fill();
+  });
+  // Indoor floor — soft cream wood, gentle painterly planks
+  makeTex(scene, 'floor', TILE, TILE, (ctx,w,h)=>{
+    const g = ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#f2ddb8'); g.addColorStop(1,'#e8ccA0');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle = 'rgba(160,120,70,0.2)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0,h*0.5); ctx.lineTo(w,h*0.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w*0.5,0); ctx.lineTo(w*0.5,h*0.5); ctx.stroke();
+  });
+
+  // Building walls + doors per unit theme — soft storybook cottages
+  UNITS.forEach(u=>{
+    const cHex = '#'+u.color.toString(16).padStart(6,'0');
+    const dHex = '#'+u.dark.toString(16).padStart(6,'0');
+    makeTex(scene, 'wall_'+u.id, TILE, TILE, (ctx,w,h)=>{
+      const g = ctx.createLinearGradient(0,0,0,h);
+      g.addColorStop(0, cHex); g.addColorStop(1, dHex);
+      ctx.fillStyle = g;
+      roundRect(ctx,1,1,w-2,h-2,8); ctx.fill();
+      // peaked roof trim along the top edge (cottage feel)
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath();
+      ctx.moveTo(2,10); ctx.lineTo(w/2,2); ctx.lineTo(w-2,10); ctx.lineTo(w-2,4); ctx.lineTo(2,4);
+      ctx.closePath(); ctx.fill();
+      // small round window
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath(); ctx.arc(w/2, h/2+4, 5, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(w/2, h/2+4, 5, 0, Math.PI*2); ctx.stroke();
+    });
+    makeTex(scene, 'door_'+u.id, TILE, TILE, (ctx,w,h)=>{
+      ctx.fillStyle = dHex;
+      roundRect(ctx,1,1,w-2,h-2,8); ctx.fill();
+      ctx.fillStyle = '#6b4f38';
+      roundRect(ctx,8,7,w-16,h-9,7); ctx.fill();
+      ctx.fillStyle = '#f0dcb0';
+      ctx.beginPath(); ctx.arc(w/2+3, h/2+3, 1.7, 0, Math.PI*2); ctx.fill();
+      // little flower box under the door
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      roundRect(ctx,7,h-7,w-14,4,2); ctx.fill();
+      ctx.fillStyle = '#f5b8cf';
+      ctx.beginPath(); ctx.arc(11,h-6,1.4,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#ffe6a8';
+      ctx.beginPath(); ctx.arc(w/2,h-6,1.4,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#d6c4f0';
+      ctx.beginPath(); ctx.arc(w-11,h-6,1.4,0,Math.PI*2); ctx.fill();
+    });
+    // Knowledge boards — cream plaques with the unit's accent frame.
+    // Vocabulary board shows "Aa", the grammar board shows a small structure icon.
+    ['vocab','grammar'].forEach(kind=>{
+      makeTex(scene, 'board_'+kind+'_'+u.id, 30, 24, (ctx,w,h)=>{
+        ctx.clearRect(0,0,w,h);
+        ctx.fillStyle='rgba(80,70,60,0.16)';
+        ctx.beginPath(); ctx.ellipse(w/2, h-2, 11, 2.5, 0, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = dHex;
+        roundRect(ctx,1,1,w-2,h-6,4); ctx.fill();
+        ctx.fillStyle = '#fbf3e0';
+        roundRect(ctx,3,3,w-6,h-10,3); ctx.fill();
+        ctx.strokeStyle = cHex; ctx.lineWidth = 1.4;
+        roundRect(ctx,3,3,w-6,h-10,3); ctx.stroke();
+        ctx.fillStyle = '#9a7a52'; ctx.textAlign='center';
+        if (kind==='vocab') {
+          ctx.font = 'bold 9px sans-serif';
+          ctx.fillText('Aa', w/2, h-8);
+        } else {
+          ctx.font = '9px sans-serif';
+          ctx.fillText('📐', w/2, h-8);
+        }
+        // small support post
+        ctx.fillStyle = '#a4805a'; ctx.fillRect(w/2-2, h-7, 4, 6);
+      });
+    });
+  });
+
+  // Player sprites: 4 directions x 2 frames — chibi, soft-shaded, colored per the chosen character
+  ['down','up','left','right'].forEach(dir=>{
+    [0,1].forEach(frame=>{
+      makeTex(scene, 'player_'+dir+'_'+frame, 30, 38, (ctx,w,h)=>{
+        drawPlayer(ctx,w,h,dir,frame,PlayerProfile.custom);
+      });
+    });
+  });
+
+  // NPC villager
+  makeTex(scene,'npc_villager',30,38,(ctx,w,h)=>{ drawNPC(ctx,w,h,'#c9b8e8','#ffdfc0'); });
+  // Guardians per unit theme
+  UNITS.forEach(u=>{
+    const cHex = '#'+u.color.toString(16).padStart(6,'0');
+    makeTex(scene,'npc_'+u.id,30,38,(ctx,w,h)=>{ drawNPC(ctx,w,h,cHex,'#ffdfc0'); });
+  });
+
+  // Summon creatures — unlocked once a chapter is mastered
+  UNITS.forEach(u=>{
+    makeTex(scene, 'creature_'+u.id, 64, 64, (ctx,w,h)=>{ drawCreature(ctx,w,h,u); });
+  });
+
+  // Soft ambient sparkle (floats across the screen for a dreamy storybook feel)
+  makeTex(scene, 'sparkle', 10, 10, (ctx,w,h)=>{
+    const g = ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
+    g.addColorStop(0,'rgba(255,255,255,0.9)');
+    g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(w/2,h/2,w/2,0,Math.PI*2); ctx.fill();
+  });
+}
+
+function drawPlayer(ctx,w,h,dir,frame,custom) {
+  const c = custom || {};
+  const skin = c.skin || '#ffdfc0', hair = c.hair || '#7a5a42';
+  const shirt = c.shirt || '#a8c8e8', shirtDark = c.shirtDark || '#82a8d4';
+  const pants = c.pants || '#7a86ac';
+  const legOff = frame===0 ? 0 : 3;
+  ctx.clearRect(0,0,w,h);
+  // soft shadow
+  ctx.fillStyle='rgba(60,50,70,0.16)';
+  ctx.beginPath(); ctx.ellipse(w/2, h-2, 10, 3, 0, 0, Math.PI*2); ctx.fill();
+  // legs
+  ctx.fillStyle = pants;
+  roundRect(ctx, w/2-7, h-12, 5, 10-legOff, 2); ctx.fill();
+  roundRect(ctx, w/2+2, h-12+legOff, 5, 10-legOff, 2); ctx.fill();
+  // body (rounded, plush/marshmallow chibi)
+  const bodyGrad = ctx.createLinearGradient(0, h-28, 0, h-12);
+  bodyGrad.addColorStop(0, shirt); bodyGrad.addColorStop(1, shirtDark);
+  ctx.fillStyle = bodyGrad;
+  roundRect(ctx, w/2-10, h-27, 20, 17, 8); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  roundRect(ctx, w/2-7, h-25, 6, 4, 2); ctx.fill();
+  // head with soft radial shading (big storybook head)
+  const headGrad = ctx.createRadialGradient(w/2-4, h-33, 2, w/2, h-30, 12);
+  headGrad.addColorStop(0, '#fff0dc'); headGrad.addColorStop(1, skin);
+  ctx.fillStyle = headGrad;
+  ctx.beginPath(); ctx.arc(w/2, h-30, 11.5, 0, Math.PI*2); ctx.fill();
+  // hair
+  ctx.fillStyle = hair;
+  ctx.beginPath(); ctx.arc(w/2, h-35, 11.5, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.arc(w/2-9.5, h-30, 4.2, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(w/2+9.5, h-30, 4.2, 0, Math.PI*2); ctx.fill();
+  if (c.gender === 'b') {
+    // longer hair style: strands flow down past the shoulders
+    ctx.beginPath();
+    ctx.moveTo(w/2-10, h-32);
+    ctx.quadraticCurveTo(w/2-14, h-20, w/2-8, h-9);
+    ctx.quadraticCurveTo(w/2-10.5, h-22, w/2-9.5, h-32);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(w/2+10, h-32);
+    ctx.quadraticCurveTo(w/2+14, h-20, w/2+8, h-9);
+    ctx.quadraticCurveTo(w/2+10.5, h-22, w/2+9.5, h-32);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.beginPath(); ctx.ellipse(w/2-3, h-38, 3.4, 2, 0.5, 0, Math.PI*2); ctx.fill();
+  // blush
+  ctx.fillStyle = 'rgba(255,150,160,0.5)';
+  if (dir!=='up'){
+    ctx.beginPath(); ctx.ellipse(w/2-6.5, h-27, 2.2, 1.4, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(w/2+6.5, h-27, 2.2, 1.4, 0, 0, Math.PI*2); ctx.fill();
+  }
+  // big sparkly eyes
+  function eye(ex,ey){
+    ctx.fillStyle='#3a2e28';
+    ctx.beginPath(); ctx.ellipse(ex,ey,1.9,2.3,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(ex-0.6,ey-0.8,0.7,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.6)';
+    ctx.beginPath(); ctx.arc(ex+0.7,ey+0.6,0.35,0,Math.PI*2); ctx.fill();
+  }
+  if (dir==='down') { eye(w/2-4,h-31); eye(w/2+4,h-31); }
+  else if (dir==='left') { eye(w/2-5.5,h-31); }
+  else if (dir==='right') { eye(w/2+5.5,h-31); }
+}
+
+function drawNPC(ctx,w,h,robeColor,skin) {
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='rgba(60,50,70,0.16)';
+  ctx.beginPath(); ctx.ellipse(w/2, h-2, 10, 3, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#8a7862';
+  roundRect(ctx, w/2-6, h-12, 5, 10, 2); ctx.fill();
+  roundRect(ctx, w/2+2, h-12, 5, 10, 2); ctx.fill();
+  const bodyGrad = ctx.createLinearGradient(0,h-29,0,h-11);
+  bodyGrad.addColorStop(0, robeColor); bodyGrad.addColorStop(1, robeColor);
+  ctx.fillStyle = bodyGrad;
+  roundRect(ctx, w/2-11, h-29, 22, 19, 9); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  roundRect(ctx, w/2-8, h-26, 6, 4, 2); ctx.fill();
+  const headGrad = ctx.createRadialGradient(w/2-4, h-34, 2, w/2, h-31, 12);
+  headGrad.addColorStop(0, '#fff0dc'); headGrad.addColorStop(1, skin);
+  ctx.fillStyle = headGrad;
+  ctx.beginPath(); ctx.arc(w/2, h-31, 11.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,150,160,0.45)';
+  ctx.beginPath(); ctx.ellipse(w/2-6.5, h-28, 2.2, 1.4, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(w/2+6.5, h-28, 2.2, 1.4, 0, 0, Math.PI*2); ctx.fill();
+  function eye(ex,ey){
+    ctx.fillStyle='#3a2e28';
+    ctx.beginPath(); ctx.ellipse(ex,ey,1.9,2.3,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(ex-0.6,ey-0.8,0.7,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.6)';
+    ctx.beginPath(); ctx.arc(ex+0.7,ey+0.6,0.35,0,Math.PI*2); ctx.fill();
+  }
+  eye(w/2-4,h-32); eye(w/2+4,h-32);
+}
+
+function drawCreature(ctx, w, h, unit) {
+  const cHex = '#'+unit.color.toString(16).padStart(6,'0');
+  const dHex = '#'+unit.dark.toString(16).padStart(6,'0');
+  ctx.clearRect(0,0,w,h);
+  // soft shadow
+  ctx.fillStyle = 'rgba(20,20,30,0.16)';
+  ctx.beginPath(); ctx.ellipse(w/2, h-6, w*0.28, h*0.05, 0, 0, Math.PI*2); ctx.fill();
+  // little ear/antenna nubs (personality)
+  ctx.fillStyle = cHex;
+  ctx.beginPath(); ctx.ellipse(w/2-16, h*0.28, 6, 9, -0.3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(w/2+16, h*0.28, 6, 9, 0.3, 0, Math.PI*2); ctx.fill();
+  // round chibi blob body, soft-shaded
+  const grad = ctx.createRadialGradient(w/2-8, h/2-12, 4, w/2, h/2, w*0.42);
+  grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.18, cHex); grad.addColorStop(1, dHex);
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.ellipse(w/2, h/2, w*0.36, h*0.34, 0, 0, Math.PI*2); ctx.fill();
+  // belly crest (theme icon, faded)
+  ctx.save();
+  ctx.globalAlpha = 0.7;
+  ctx.font = (h*0.22)+'px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(unit.icon, w/2, h/2+h*0.12);
+  ctx.restore();
+  // blush
+  ctx.fillStyle = 'rgba(255,150,160,0.55)';
+  ctx.beginPath(); ctx.ellipse(w/2-15, h/2+2, 4, 2.6, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(w/2+15, h/2+2, 4, 2.6, 0, 0, Math.PI*2); ctx.fill();
+  // big sparkly eyes
+  function eye(ex,ey){
+    ctx.fillStyle = '#3a2e28';
+    ctx.beginPath(); ctx.ellipse(ex,ey,3.4,4,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ex-1.1,ey-1.4,1.3,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath(); ctx.arc(ex+1.2,ey+1,0.7,0,Math.PI*2); ctx.fill();
+  }
+  eye(w/2-9, h/2-9); eye(w/2+9, h/2-9);
+  // tiny stub feet
+  ctx.fillStyle = dHex;
+  ctx.beginPath(); ctx.ellipse(w/2-9, h*0.82, 5, 3, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(w/2+9, h*0.82, 5, 3, 0, 0, Math.PI*2); ctx.fill();
+}
+
+/* =========================================================================
+   PHASER SCENE
+   ========================================================================= */
+class WorldScene extends Phaser.Scene {
+  constructor(){ super('world'); }
+
+  create(){
+    genTextures(this);
+    const map = buildMap();
+    this.grid = map.grid;
+    this.staticGroup = this.physics.add.staticGroup();
+    this.npcSprites = [];
+    this.boards = [];
+
+    for (let r=0;r<ROWS;r++){
+      for (let c=0;c<COLS;c++){
+        const tile = this.grid[r][c];
+        const x = c*TILE + TILE/2, y = r*TILE + TILE/2;
+        if (tile===T.GRASS) this.add.image(x,y,'grass');
+        else if (tile===T.PATH) this.add.image(x,y,'path');
+        else if (tile===T.FLOWER) this.add.image(x,y,'flower');
+        else if (tile===T.TALLGRASS) this.add.image(x,y,'tallgrass');
+        else if (tile===T.FLOOR) this.add.image(x,y,'floor');
+        else if (tile===T.WATER) { this.add.image(x,y,'water'); this.staticGroup.create(x,y,'water').setVisible(false).setSize(TILE,TILE); }
+        else if (tile===T.TREE) { this.add.image(x,y,'grass'); const t=this.staticGroup.create(x,y-5,'tree'); t.setSize(TILE*0.7,TILE*0.7).setOffset(TILE*0.15,TILE*0.5); }
+        else if (tile===T.WALL || tile===T.DOOR) {
+          const zoneKey = map.zoneGrid[r][c] || UNITS[0].id;
+          this.add.image(x,y, tile===T.DOOR ? 'floor' : 'grass');
+          if (tile===T.WALL) this.staticGroup.create(x,y,'wall_'+zoneKey);
+          else this.add.image(x,y,'door_'+zoneKey);
+        }
+      }
+    }
+
+    // Player
+    const startX = map.spawn.col*TILE + TILE/2, startY = map.spawn.row*TILE + TILE/2;
+    this.player = this.physics.add.sprite(startX, startY, 'player_down_0');
+    this.player.setSize(16,14).setOffset(7,22);
+    this.player.dir = 'down';
+    this.player.frame2 = 0;
+    this.player.frameTimer = 0;
+    this.player.safePos = {x:startX,y:startY};
+
+    this.nameLabel = this.add.text(startX, startY-26, PlayerProfile.name, {
+      fontFamily: 'Kanit, sans-serif', fontSize: '13px', color: '#6a5240',
+      stroke: '#fffaf2', strokeThickness: 4,
+    }).setOrigin(0.5, 1).setDepth(500);
+
+    this.physics.add.collider(this.player, this.staticGroup);
+
+    // World & camera bounds — larger world, smooth cinematic follow
+    this.physics.world.setBounds(0,0,COLS*TILE, ROWS*TILE);
+    this.cameras.main.setBounds(0,0,COLS*TILE, ROWS*TILE);
+    this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
+    this.cameras.main.setZoom(1.05);
+    this.cameras.main.setRoundPixels(true);
+
+    // Gentle ambient sparkles drifting across the screen — screen-space, not world-space,
+    // so they always float in front of the view no matter where the camera is.
+    const sparkles = this.add.particles(0, 0, 'sparkle', {
+      x: { min: 0, max: 800 }, y: { min: 0, max: 600 },
+      lifespan: 6500,
+      speedY: { min: -10, max: -20 },
+      speedX: { min: -6, max: 6 },
+      scale: { start: 0.9, end: 0 },
+      alpha: { start: 0.55, end: 0 },
+      quantity: 1,
+      frequency: 550,
+    });
+    sparkles.setScrollFactor(0);
+    sparkles.setDepth(999);
+
+    // Guardian NPCs + knowledge boards inside each unit's room — three guardians per
+    // room so students can battle several times in one visit without backtracking.
+    map.rooms.forEach(rm=>{
+      this.addGuardian(rm.guardC, rm.guardR, rm.unit, 'Guardian', 'main');
+      this.addGuardian(rm.guard2C, rm.guard2R, rm.unit, "Guardian's Apprentice", 'apprentice');
+      this.addGuardian(rm.guard3C, rm.guard3R, rm.unit, "Guardian's Rival", 'rival');
+      this.addBoard(rm.vocabC, rm.vocabR, rm.unit, 'vocab');
+      this.addBoard(rm.grammarC, rm.grammarR, rm.unit, 'grammar');
+    });
+
+    // Decorative villagers along the highway
+    this.addVillager(15, HIGHWAY_ROW_SAFE(this), "Welcome, traveler! Walk into any building's door, then press TALK near the board to study, or bump the guardian for a challenge!");
+    this.addVillager(43, HIGHWAY_ROW_SAFE(this), "Master each chapter's challenge a couple of times to unlock the next one!");
+
+    // Door / exit teleport triggers (entering & leaving the interior rooms)
+    this.towns = map.towns;
+    this.rooms = map.rooms;
+    this.doorCooldowns = {};
+    Object.entries(map.doorTiles).forEach(([key, unit])=>{
+      const [r,c] = key.split(',').map(Number);
+      const x=c*TILE+TILE/2, y=r*TILE+TILE/2;
+      this.doorCooldowns[key] = 0;
+      const trig = this.physics.add.sprite(x,y,'door_'+unit).setVisible(false);
+      trig.setSize(18,18).setOffset(7,7);
+      trig.body.setImmovable(true); trig.body.moves=false;
+      this.physics.add.overlap(this.player, trig, ()=>this.onDoorTouch(unit, true, key));
+    });
+    Object.entries(map.exitTiles).forEach(([key, unit])=>{
+      const [r,c] = key.split(',').map(Number);
+      const x=c*TILE+TILE/2, y=r*TILE+TILE/2;
+      this.doorCooldowns[key] = 0;
+      const trig = this.physics.add.sprite(x,y,'door_'+unit).setVisible(false);
+      trig.setSize(18,18).setOffset(7,7);
+      trig.body.setImmovable(true); trig.body.moves=false;
+      this.physics.add.overlap(this.player, trig, ()=>this.onDoorTouch(unit, false, key));
+    });
+
+    this.cursors = this.input.keyboard.createCursorKeys();
+    this.wasd = this.input.keyboard.addKeys('W,A,S,D');
+
+    this.speed = 150;
+
+    // expose for the minimap (drawn outside Phaser, in the DOM overlay) and the action button
+    window.__player = this.player;
+    window.__towns = map.towns;
+    window.__scene = this;
+    this.currentTown = null;
+    this.currentBoard = null;
+    this.nearbyBoard = null;
+    this.lastLockedDoorKey = null;
+    this._doorLockHitThisFrame = false;
+    this.teleportGraceUntil = 0;
+    this.lastTileKey = null;
+    this.grassSteps = 0;
+    this.grassStepGoal = 15 + Math.floor(Math.random()*6); // 15-20 steps
+  }
+
+  onDoorTouch(zone, isEntrance, key){
+    if (State.dialogueOpen) return;
+    if (this.time.now < this.teleportGraceUntil) return;
+
+    if (isEntrance && !isUnlocked(zone)) {
+      // Locked buildings have no interior wall to physically stop the player (the door
+      // tile itself isn't solid), so without this the player would slide past the door
+      // into the solid block behind it and bounce back and forth. Push them back out
+      // every frame they're touching it — acts like a soft wall — and only show the
+      // hint once per approach instead of re-firing constantly.
+      this._doorLockHitThisFrame = true;
+      if (this.lastLockedDoorKey !== key) {
+        this.lastLockedDoorKey = key;
+        const idx = UNITS.findIndex(u=>u.id===zone);
+        const prev = UNITS[idx-1];
+        showHint('🔒 Locked! Master '+prev.name+' (Chapter '+prev.n+') first.');
+      }
+      this.player.body.setVelocity(0,0);
+      const [r,c] = key.split(',').map(Number);
+      const doorX = c*TILE+TILE/2, doorY = r*TILE+TILE/2;
+      const dx = this.player.x-doorX, dy = this.player.y-doorY;
+      const len = Math.hypot(dx,dy) || 1;
+      this.player.setPosition(doorX + (dx/len)*26, doorY + (dy/len)*26);
+      return;
+    }
+
+    if (this.time.now < this.doorCooldowns[key]) return;
+    this.doorCooldowns[key] = this.time.now + 900;
+    this.teleportGraceUntil = this.time.now + 500;
+    flashWarp();
+    if (isEntrance) {
+      const room = this.rooms.find(r=>r.unit===zone);
+      this.player.setPosition(room.enterC*TILE+TILE/2, room.enterR*TILE+TILE/2);
+    } else {
+      const town = this.towns.find(t=>t.unit===zone);
+      this.player.setPosition(town.outsideC*TILE+TILE/2, town.outsideR*TILE+TILE/2);
+    }
+  }
+
+  townRegionAt(col, row){
+    for (const t of this.towns){
+      const isBottom = t.doorR > HIGHWAY_ROW;
+      const rowRange = isBottom ? [17,33] : [3,19];
+      if (col >= t.doorC-6 && col <= t.doorC+6 && row >= rowRange[0] && row <= rowRange[1]) return t.unit;
+    }
+    return null;
+  }
+
+  addGuardian(cx, cy, zone, title, key){
+    const x = cx*TILE+TILE/2, y = cy*TILE+TILE/2;
+    const npc = this.physics.add.sprite(x,y,'npc_'+zone);
+    npc.setSize(18,16).setOffset(6,22);
+    npc.zone = zone;
+    npc.title = title || 'Guardian';
+    npc.guardianKey = key || 'main';
+    npc.body.setImmovable(true);
+    npc.body.moves = false;
+    npc.baseY = y; npc.bobPhase = Math.random()*Math.PI*2; npc.cooldownUntil = 0;
+    this.npcSprites.push(npc);
+    this.physics.add.overlap(this.player, npc, ()=>this.onGuardianBump(npc));
+
+    // Floating quest marker: "!" while this specific guardian is still unbeaten, "✓" once defeated
+    npc.marker = this.add.text(x, y-22, '!', {
+      fontFamily: 'Baloo 2, sans-serif', fontSize: '18px', fontStyle: '800',
+      color: '#ffd166', stroke: '#6a4523', strokeThickness: 4,
+    }).setOrigin(0.5).setDepth(400);
+    this.questMarkers = this.questMarkers || [];
+    this.questMarkers.push(npc);
+  }
+
+  addVillager(cx, cy, line){
+    const x = cx*TILE+TILE/2, y = cy*TILE+TILE/2;
+    const npc = this.physics.add.sprite(x,y,'npc_villager');
+    npc.setSize(18,16).setOffset(6,22);
+    npc.line = line;
+    npc.body.setImmovable(true);
+    npc.body.moves = false;
+    npc.baseY = y; npc.bobPhase = Math.random()*Math.PI*2; npc.cooldownUntil = 0;
+    this.npcSprites.push(npc);
+    this.physics.add.overlap(this.player, npc, ()=>this.onVillagerBump(npc));
+  }
+
+  addBoard(cx, cy, zone, kind){
+    const x = cx*TILE+TILE/2, y = cy*TILE+TILE/2;
+    const board = this.add.sprite(x,y,'board_'+kind+'_'+zone);
+    board.zone = zone;
+    board.kind = kind;
+    board.baseY = y; board.bobPhase = Math.random()*Math.PI*2;
+    this.npcSprites.push(board); // reuse the idle-bob list (bob amplitude is tiny, looks fine on a sign too)
+    this.boards.push(board);
+  }
+
+  onGuardianBump(npc){
+    if (State.dialogueOpen) return;
+    if (this.time.now < npc.cooldownUntil) return;
+    State.dialogueOpen = true;
+    this.activeNpc = npc;
+    this.player.body.setVelocity(0,0);
+    this.player.safePos = { x: this.player.x, y: this.player.y };
+    openGuardianDialogue(npc.zone, this, npc.title, npc.guardianKey);
+  }
+
+  onVillagerBump(npc){
+    if (State.dialogueOpen) return;
+    if (this.time.now < npc.cooldownUntil) return;
+    State.dialogueOpen = true;
+    this.activeNpc = npc;
+    this.player.body.setVelocity(0,0);
+    this.player.safePos = { x: this.player.x, y: this.player.y };
+    openFlavorDialogue(npc.line, this);
+  }
+
+  update(time, delta){
+    if (State.dialogueOpen) { this.player.body.setVelocity(0,0); return; }
+
+    let vx = 0, vy = 0;
+    vx += window.__joy.x; vy += window.__joy.y;
+    if (this.cursors.left.isDown || this.wasd.A.isDown) vx -= 1;
+    if (this.cursors.right.isDown || this.wasd.D.isDown) vx += 1;
+    if (this.cursors.up.isDown || this.wasd.W.isDown) vy -= 1;
+    if (this.cursors.down.isDown || this.wasd.S.isDown) vy += 1;
+
+    const len = Math.hypot(vx,vy);
+    let moving = len > 0.08;
+    if (moving) {
+      const nx = vx/len, ny = vy/len;
+      this.player.body.setVelocity(nx*this.speed, ny*this.speed);
+      if (Math.abs(nx) > Math.abs(ny)) this.player.dir = nx>0 ? 'right' : 'left';
+      else this.player.dir = ny>0 ? 'down' : 'up';
+
+      this.player.frameTimer += delta;
+      if (this.player.frameTimer > 140) {
+        this.player.frameTimer = 0; this.player.frame2 = this.player.frame2 ? 0 : 1;
+        Sound.footstep();
+      }
+    } else {
+      this.player.body.setVelocity(0,0);
+      this.player.frame2 = 0;
+    }
+    this.player.setTexture('player_'+this.player.dir+'_'+this.player.frame2);
+
+    // Idle bob for NPCs — a little life without affecting collision
+    this.npcSprites.forEach(npc=>{
+      npc.y = npc.baseY + Math.sin(time/320 + npc.bobPhase) * 2;
+    });
+
+    // Quest markers above guardians: "!" while a challenge is still open, gold "✓" once mastered
+    (this.questMarkers||[]).forEach(npc=>{
+      npc.marker.setPosition(npc.x, npc.y-22);
+      const defeated = (State.defeated[npc.zone]||[]).includes(npc.guardianKey);
+      npc.marker.setText(defeated ? '✓' : '!');
+      npc.marker.setColor(defeated ? '#8bd98b' : '#ffd166');
+      const bounce = Math.sin(time/260 + npc.bobPhase) * 3;
+      npc.marker.y += bounce;
+    });
+
+    // Knowledge boards are read via the TALK button when nearby (not auto-triggered by
+    // walking past — a board sitting in a tight room would otherwise pop up constantly).
+    let nearBoard = null;
+    this.boards.forEach(b=>{
+      const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, b.x, b.baseY);
+      if (d < 30) nearBoard = b;
+    });
+    if (nearBoard !== this.currentBoard) {
+      this.currentBoard = nearBoard;
+      if (nearBoard && !State.dialogueOpen) showHint('📋 Press TALK to read the board');
+    }
+    this.nearbyBoard = nearBoard;
+
+    // Town-entry signpost (Pokémon-route style)
+    const col = Math.floor(this.player.x / TILE), row = Math.floor(this.player.y / TILE);
+    const region = this.townRegionAt(col, row);
+    if (region !== this.currentTown) {
+      this.currentTown = region;
+      if (region) showSignpost(region);
+    }
+
+    this.nameLabel.setPosition(this.player.x, this.player.y - 26);
+
+    // Tall-grass wild encounters — count a "step" each time the player enters a new
+    // tile while standing in tall grass; after 15-20 such steps, a wild quiz appears.
+    const tileCol = Math.floor(this.player.x / TILE), tileRow = Math.floor(this.player.y / TILE);
+    const tileKey = tileRow+','+tileCol;
+    if (tileKey !== this.lastTileKey) {
+      this.lastTileKey = tileKey;
+      if (this.grid[tileRow] && this.grid[tileRow][tileCol] === T.TALLGRASS) {
+        this.grassSteps++;
+        if (this.grassSteps >= this.grassStepGoal) {
+          this.grassSteps = 0;
+          this.grassStepGoal = 15 + Math.floor(Math.random()*6);
+          triggerWildEncounter(this);
+        }
+      }
+    }
+
+    drawMinimap();
+
+    // Clear the "already warned" flag once the player is no longer touching a locked
+    // door this frame, so walking up to it again later shows the hint again.
+    if (!this._doorLockHitThisFrame) this.lastLockedDoorKey = null;
+    this._doorLockHitThisFrame = false;
+  }
+}
+function HIGHWAY_ROW_SAFE(scene){ return 19; }
+
+/* =========================================================================
+   DIALOGUE / MINIGAME UI (DOM-based)
+   ========================================================================= */
+const dOverlay = document.getElementById('dialogue-overlay');
+const dbox = document.getElementById('dbox');
+
+function closeDialogue(scene){
+  dOverlay.classList.remove('show');
+  State.dialogueOpen = false;
+  dbox.innerHTML = ''; // clear stale buttons so a later getElementById('btn-close') etc. can't find a leftover one
+  if (scene && scene.player && scene.player.safePos) {
+    scene.player.setPosition(scene.player.safePos.x, scene.player.safePos.y);
+  }
+  if (scene && scene.activeNpc) {
+    scene.activeNpc.cooldownUntil = scene.time.now + 1500;
+    scene.activeNpc = null;
+  }
+}
+
+function flashWarp(){
+  const f = document.getElementById('warp-flash');
+  f.classList.add('flash');
+  setTimeout(()=>f.classList.remove('flash'), 200);
+  Sound.warp();
+}
+
+function openFlavorDialogue(line, scene){
+  dbox.innerHTML = `
+    <div class="dbox-name">Villager</div>
+    <div class="dbox-text">${line}</div>
+    <div class="row-btns"><button class="btn" id="btn-close">Continue</button></div>
+  `;
+  dOverlay.classList.add('show');
+  document.getElementById('btn-close').onclick = ()=>closeDialogue(scene);
+}
+
+function openBoardDialogue(zone, kind, scene){
+  const th = THEME[zone];
+  if (kind === 'vocab') {
+    const cards = th.vocab.map(v => `
+      <div class="vocab-card">
+        <div class="vocab-icon">${v.icon}</div>
+        <div class="vocab-word">${v.w}</div>
+        <div class="vocab-trans">${v.t}</div>
+      </div>`).join('');
+    dbox.innerHTML = `
+      <div class="dbox-name">🔤 Vocabulary Board — ${th.name}</div>
+      <div class="vocab-grid">${cards}</div>
+      <div class="row-btns"><button class="btn" id="btn-close">Got it!</button></div>
+    `;
+  } else {
+    const g = th.grammar;
+    dbox.innerHTML = `
+      <div class="dbox-name">📐 Language Focus — ${th.name}</div>
+      <div class="dbox-text" style="font-weight:600; margin-bottom:4px;">${g.title}</div>
+      <div class="dbox-sub" style="margin-bottom:10px;">${g.desc}</div>
+      <div class="diagram-wrap">${buildGrammarDiagram(g.diagram)}</div>
+      <div class="row-btns"><button class="btn" id="btn-close">Got it!</button></div>
+    `;
+  }
+  dOverlay.classList.add('show');
+  document.getElementById('btn-close').onclick = ()=>closeDialogue(scene);
+}
+
+/* ---- Tiny SVG diagram builder for the grammar boards ---- */
+function buildGrammarDiagram(d){
+  const W = 300, H = 110;
+  const wrap = (inner) => `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">${inner}</svg>`;
+
+  if (d.type === 'timeline') {
+    return wrap(`
+      <line x1="20" y1="60" x2="280" y2="60" stroke="#e8d2ac" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="40" cy="60" r="6" fill="#e8899e"/>
+      <text x="40" y="82" text-anchor="middle" font-size="11" fill="#8a6a4a">${d.startLabel}</text>
+      <path d="M40,60 Q160,25 260,60" stroke="#8bd98b" stroke-width="5" fill="none" stroke-dasharray="7,6" stroke-linecap="round"/>
+      <text x="150" y="24" text-anchor="middle" font-size="11" fill="#6a9a5a">has/have been + V-ing</text>
+      <circle cx="260" cy="60" r="7" fill="#ffd166" stroke="#8a6a4a" stroke-width="1.5"/>
+      <text x="260" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="#8a6a4a">${d.nowLabel}</text>
+      <text x="150" y="102" text-anchor="middle" font-size="10" fill="#a68a70" font-style="italic">${d.example}</text>
+    `);
+  }
+  if (d.type === 'twopast') {
+    return wrap(`
+      <line x1="20" y1="55" x2="280" y2="55" stroke="#e8d2ac" stroke-width="4" stroke-linecap="round"/>
+      <path d="M30,55 Q110,25 190,55" stroke="#8bd98b" stroke-width="5" fill="none" stroke-dasharray="7,6" stroke-linecap="round"/>
+      <text x="110" y="20" text-anchor="middle" font-size="10.5" fill="#6a9a5a">${d.beforeLabel}</text>
+      <circle cx="190" cy="55" r="6" fill="#e8899e"/>
+      <text x="190" y="76" text-anchor="middle" font-size="10.5" fill="#8a6a4a">${d.pastLabel}</text>
+      <circle cx="260" cy="55" r="6" fill="#c9b8e8"/>
+      <text x="260" y="76" text-anchor="middle" font-size="10.5" fill="#8a6a4a">now</text>
+      <text x="150" y="100" text-anchor="middle" font-size="10" fill="#a68a70" font-style="italic">${d.example}</text>
+    `);
+  }
+  if (d.type === 'scale') {
+    const bars = d.points.map((p,i)=>{
+      const x = 20 + i*66;
+      const barH = p.pct*0.6;
+      return `
+        <rect x="${x}" y="${88-barH}" width="40" height="${barH}" rx="6" fill="${['#d6c4f0','#a8cfe2','#8bd98b','#ffd166'][i%4]}"/>
+        <text x="${x+20}" y="102" text-anchor="middle" font-size="10.5" fill="#8a6a4a">${p.label}</text>
+      `;
+    }).join('');
+    return wrap(`<line x1="15" y1="88" x2="285" y2="88" stroke="#e8d2ac" stroke-width="3"/>${bars}`);
+  }
+  if (d.type === 'loop') {
+    return wrap(`
+      <rect x="30" y="35" width="70" height="34" rx="10" fill="#a8cfe2"/>
+      <text x="65" y="56" text-anchor="middle" font-size="12" fill="#2a4a5a" font-weight="700">${d.subject}</text>
+      <rect x="200" y="35" width="90" height="34" rx="10" fill="#f0a8ba"/>
+      <text x="245" y="56" text-anchor="middle" font-size="12" fill="#6a1a34" font-weight="700">${d.pronoun}</text>
+      <path d="M100,52 C140,20 170,20 198,45" stroke="#ffd166" stroke-width="4" fill="none" marker-end="url(#arrow)"/>
+      <path d="M245,69 C230,95 100,95 65,72" stroke="#8bd98b" stroke-width="3" fill="none" stroke-dasharray="5,4" marker-end="url(#arrow2)"/>
+      <text x="150" y="12" text-anchor="middle" font-size="10" fill="#a68a70">same person!</text>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ffd166"/></marker>
+        <marker id="arrow2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8bd98b"/></marker>
+      </defs>
+      <text x="150" y="100" text-anchor="middle" font-size="10" fill="#a68a70" font-style="italic">${d.example}</text>
+    `);
+  }
+  if (d.type === 'swap') {
+    return wrap(`
+      <text x="150" y="14" text-anchor="middle" font-size="10.5" fill="#a68a70">ACTIVE</text>
+      <rect x="10" y="20" width="70" height="26" rx="8" fill="#a8cfe2"/><text x="45" y="37" text-anchor="middle" font-size="10" fill="#2a4a5a">${d.activeSubj}</text>
+      <rect x="90" y="20" width="70" height="26" rx="8" fill="#ffd166"/><text x="125" y="37" text-anchor="middle" font-size="10" fill="#6a4523">${d.activeVerb}</text>
+      <rect x="170" y="20" width="90" height="26" rx="8" fill="#f0a8ba"/><text x="215" y="37" text-anchor="middle" font-size="10" fill="#6a1a34">${d.activeObj}</text>
+      <text x="150" y="66" text-anchor="middle" font-size="14" fill="#8bd98b">⇩ passive ⇩</text>
+      <text x="150" y="82" text-anchor="middle" font-size="10.5" fill="#a68a70">PASSIVE</text>
+      <rect x="10" y="88" width="90" height="26" rx="8" fill="#f0a8ba"/><text x="55" y="105" text-anchor="middle" font-size="10" fill="#6a1a34">${d.passiveSubj}</text>
+      <rect x="110" y="88" width="80" height="26" rx="8" fill="#ffd166"/><text x="150" y="105" text-anchor="middle" font-size="10" fill="#6a4523">${d.passiveVerb}</text>
+      <rect x="200" y="88" width="90" height="26" rx="8" fill="#a8cfe2"/><text x="245" y="105" text-anchor="middle" font-size="10" fill="#2a4a5a">${d.passiveAgent}</text>
+    `);
+  }
+  if (d.type === 'gauge') {
+    return wrap(`
+      <rect x="20" y="30" width="120" height="40" rx="12" fill="#f5b0b0"/>
+      <text x="80" y="54" text-anchor="middle" font-size="12" fill="#6a1a1a" font-weight="700">${d.tooLabel}</text>
+      <rect x="160" y="30" width="120" height="40" rx="12" fill="#b8e0a8"/>
+      <text x="220" y="54" text-anchor="middle" font-size="12" fill="#2a4a1a" font-weight="700">${d.enoughLabel}</text>
+      <text x="150" y="92" text-anchor="middle" font-size="10" fill="#a68a70">too + adj = ✗   ·   adj + enough = ✓</text>
+    `);
+  }
+  if (d.type === 'ladder') {
+    const steps = d.steps.map((s,i)=>{
+      const y = 85 - i*26;
+      const w = 70 + i*30;
+      const x = (W-w)/2;
+      const colors = ['#d6c4f0','#8fd6ff','#ffd166'];
+      return `<rect x="${x}" y="${y}" width="${w}" height="22" rx="8" fill="${colors[i]}"/>
+        <text x="${W/2}" y="${y+15}" text-anchor="middle" font-size="11" font-weight="700" fill="#5a4a3a">${s.label} ${s.tag}</text>`;
+    }).join('');
+    return wrap(steps);
+  }
+  if (d.type === 'flow') {
+    return wrap(`
+      <rect x="15" y="35" width="140" height="40" rx="10" fill="#a8cfe2"/>
+      <text x="85" y="52" text-anchor="middle" font-size="10.5" fill="#2a4a5a">${d.steps[0]}</text>
+      <text x="85" y="67" text-anchor="middle" font-size="9" fill="#2a4a5a"></text>
+      <text x="172" y="60" text-anchor="middle" font-size="18" fill="#ffd166">➜</text>
+      <rect x="188" y="35" width="98" height="40" rx="10" fill="#f0a8ba"/>
+      <text x="237" y="58" text-anchor="middle" font-size="10.5" fill="#6a1a34">${d.steps[1]}</text>
+      <text x="150" y="95" text-anchor="middle" font-size="10" fill="#a68a70">When / Whenever / After / While / Every time</text>
+    `);
+  }
+  return wrap('');
+}
+
+function openGuardianDialogue(zone, scene, title, guardianKey){
+  flashWarp();
+  const th = THEME[zone];
+  const name = title || 'Guardian';
+  const defeatedCount = (State.defeated[zone]||[]).length;
+  const alreadyBeaten = (State.defeated[zone]||[]).includes(guardianKey);
+  const progressLine = alreadyBeaten
+    ? `✓ You already defeated this ${name}! Battle again anytime for practice. (${defeatedCount}/${TOTAL_GUARDIANS} guardians defeated)`
+    : `Defeat all ${TOTAL_GUARDIANS} guardians in this town to master the chapter — ${defeatedCount}/${TOTAL_GUARDIANS} defeated so far.`;
+  dbox.innerHTML = `
+    <div class="dbox-name">${th.icon} ${th.name} — Chapter ${th.n}</div>
+    <div class="dbox-text">Welcome, ${PlayerProfile.name}! The ${name} of this town focuses on: <b>${th.topic}</b>. Ready for a Quiz Battle?</div>
+    <div class="dbox-sub">${progressLine}</div>
+    <div class="row-btns">
+      <button class="btn secondary" id="btn-later">Maybe Later</button>
+      <button class="btn" id="btn-start">Battle! ⚔️</button>
+    </div>
+  `;
+  dOverlay.classList.add('show');
+  document.getElementById('btn-later').onclick = ()=>closeDialogue(scene);
+  document.getElementById('btn-start').onclick = ()=>openSummonSelect(zone, scene, name, guardianKey);
+}
+
+function openSummonSelect(zone, scene, title, guardianKey){
+  const unlocked = UNITS.filter(u=>isMastered(u.id));
+  if (unlocked.length === 0) { startBattle(zone, scene, null, title, guardianKey); return; }
+
+  const cards = unlocked.map(u=>`
+    <div class="summon-card" data-unit="${u.id}">
+      <canvas class="summon-canvas" width="64" height="64" data-unit="${u.id}"></canvas>
+      <div class="summon-name">${u.creature}</div>
+    </div>`).join('');
+  dbox.innerHTML = `
+    <div class="dbox-name">✨ Choose Your Summon!</div>
+    <div class="dbox-sub">Send a creature companion to battle, or fight it yourself.</div>
+    <div class="summon-grid">
+      ${cards}
+      <div class="summon-card" data-unit="">
+        <div class="summon-self-icon">🧑</div>
+        <div class="summon-name">Fight Myself</div>
+      </div>
+    </div>
+  `;
+  dOverlay.classList.add('show');
+  unlocked.forEach(u=>{
+    const canvas = dbox.querySelector(`canvas[data-unit="${u.id}"]`);
+    drawCreature(canvas.getContext('2d'), 64, 64, u);
+  });
+  dbox.querySelectorAll('.summon-card').forEach(card=>{
+    card.onclick = ()=>{
+      Sound.click();
+      startBattle(zone, scene, card.getAttribute('data-unit') || null, title, guardianKey);
+    };
+  });
+}
+
+/* =========================================================================
+   POKÉMON-STYLE QUIZ BATTLE
+   Each correct answer opens a move-select menu to land a hit on the guardian;
+   each wrong answer lets the guardian counter-attack. Defeat all 3 guardians
+   in a town's room (Guardian, Apprentice, Rival) to master that chapter and
+   unlock the next one.
+   ========================================================================= */
+const Battle = { zone:null, scene:null, title:'Guardian', guardianKey:'main', playerHP:100, enemyHP:100, hitDmg:34, streak:0, summon:null, isWild:false };
+
+function triggerWildEncounter(scene){
+  if (State.dialogueOpen) return;
+  const pool = UNITS.filter(u=>isUnlocked(u.id));
+  if (pool.length === 0) return;
+  const zone = pool[Math.floor(Math.random()*pool.length)].id;
+  State.dialogueOpen = true;
+  scene.player.body.setVelocity(0,0);
+  scene.player.safePos = { x: scene.player.x, y: scene.player.y };
+  scene.activeNpc = null;
+  flashWarp();
+  startBattle(zone, scene, State.lastSummon || null, 'Wild Creature', null, true);
+}
+
+function startBattle(zone, scene, summonId, title, guardianKey, isWild){
+  dOverlay.classList.remove('show');
+  const th = THEME[zone];
+  Battle.zone = zone; Battle.scene = scene;
+  Battle.isWild = !!isWild;
+  Battle.guardianKey = guardianKey || 'main';
+  Battle.title = title || 'Guardian';
+  Battle.playerHP = 100; Battle.enemyHP = Battle.isWild ? 60 : 100;
+  Battle.streak = 0;
+  Battle.summon = summonId || null;
+  if (Battle.summon) State.lastSummon = Battle.summon;
+  updateComboBadge();
+
+  document.getElementById('battle-enemy-name').textContent = Battle.isWild ? ('Wild '+th.icon+' Creature') : (th.name+' '+Battle.title);
+  document.getElementById('battle-enemy-emoji').textContent = th.icon;
+
+  const bpCtx = document.getElementById('battle-player-canvas').getContext('2d');
+  bpCtx.clearRect(0,0,90,114);
+  let summonMsg = '';
+  if (Battle.summon) {
+    const su = THEME[Battle.summon];
+    document.getElementById('battle-player-name').textContent = su.creature;
+    bpCtx.save(); bpCtx.translate(13, 25);
+    drawCreature(bpCtx, 64, 64, su);
+    bpCtx.restore();
+    summonMsg = `You sent out ${su.creature}! `;
+  } else {
+    document.getElementById('battle-player-name').textContent = PlayerProfile.name;
+    bpCtx.save(); bpCtx.scale(3,3);
+    drawPlayer(bpCtx, 30, 38, 'right', 0, PlayerProfile.custom);
+    bpCtx.restore();
+  }
+
+  updateBattleHP();
+  document.getElementById('battle-screen').classList.add('show');
+  const introMsg = Battle.isWild
+    ? `${summonMsg}✨ Something rustles in the tall grass... a wild creature appears!`
+    : `${summonMsg}A wild ${th.name} ${Battle.title} wants a Quiz Battle!`;
+  showBattleMessage(introMsg, nextRound);
+}
+
+function updateBattleHP(){
+  const pFill = document.getElementById('player-hp-fill');
+  const eFill = document.getElementById('enemy-hp-fill');
+  pFill.style.width = Battle.playerHP+'%';
+  eFill.style.width = Battle.enemyHP+'%';
+  pFill.className = 'hp-fill '+hpClass(Battle.playerHP);
+  eFill.className = 'hp-fill '+hpClass(Battle.enemyHP);
+}
+function hpClass(pct){ return pct<=30 ? 'hp-low' : (pct<=65 ? 'hp-mid' : 'hp-full'); }
+
+function showBattleMessage(msg, onNext){
+  const box = document.getElementById('battle-box');
+  box.innerHTML = `<div class="battle-msg">${msg}</div><div class="row-btns"><button class="btn" id="battle-next-btn">▶ Continue</button></div>`;
+  document.getElementById('battle-next-btn').onclick = onNext;
+}
+
+function nextRound(){
+  renderBattleCard(pickCard(Battle.zone));
+}
+
+function renderBattleCard(card){
+  const box = document.getElementById('battle-box');
+
+  if (card.type==='mcq' || card.type==='grammar'){
+    box.innerHTML = `<div class="battle-msg">${card.prompt}</div><div class="battle-moves" id="battle-moves"></div>`;
+    const moves = document.getElementById('battle-moves');
+    card.choices.forEach((c,i)=>{
+      const b = document.createElement('button');
+      b.className = 'move-btn'; b.textContent = c;
+      b.onclick = ()=>{
+        Array.from(moves.children).forEach(x=>x.disabled=true);
+        judgeAnswer(i===card.correct, b, moves.children[card.correct]);
+      };
+      moves.appendChild(b);
+    });
+
+  } else if (card.type==='listen'){
+    box.innerHTML = `
+      <div class="battle-msg">${card.q}</div>
+      <div class="center-col"><button class="btn" id="battle-play-btn" style="margin-bottom:8px;">🔊 Play Audio</button></div>
+      <div class="battle-moves" id="battle-moves"></div>`;
+    document.getElementById('battle-play-btn').onclick = ()=>{
+      try {
+        const u = new SpeechSynthesisUtterance(card.text);
+        u.lang = 'en-US'; u.rate = 0.92;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch(e){ showHint('Speech audio not supported on this device.'); }
+    };
+    const moves = document.getElementById('battle-moves');
+    card.choices.forEach((c,i)=>{
+      const b = document.createElement('button');
+      b.className = 'move-btn'; b.textContent = c;
+      b.onclick = ()=>{
+        Array.from(moves.children).forEach(x=>x.disabled=true);
+        judgeAnswer(i===card.correct, b, moves.children[card.correct]);
+      };
+      moves.appendChild(b);
+    });
+    setTimeout(()=>document.getElementById('battle-play-btn').click(), 300);
+
+  } else if (card.type==='unscramble'){
+    const words = card.sentence.split(' ');
+    let shuffled = [...words];
+    do { shuffled.sort(()=>Math.random()-0.5); } while (shuffled.join(' ')===words.join(' ') && words.length>1);
+    let answer = [];
+    box.innerHTML = `
+      <div class="battle-msg">Build the sentence in the correct order, then attack!</div>
+      <div class="answer-area" id="battle-answer"></div>
+      <div class="word-bank" id="battle-bank"></div>
+      <div class="row-btns"><button class="btn secondary" id="battle-reset">Reset</button><button class="btn" id="battle-submit">Attack! ⚔️</button></div>`;
+    const bankEl = document.getElementById('battle-bank'), areaEl = document.getElementById('battle-answer');
+    function render(){
+      bankEl.innerHTML=''; areaEl.innerHTML='';
+      shuffled.forEach((w,idx)=>{
+        if (answer.includes(idx)) return;
+        const c = document.createElement('button');
+        c.className='chip'; c.textContent=w;
+        c.onclick=()=>{ Sound.click(); answer.push(idx); render(); };
+        bankEl.appendChild(c);
+      });
+      answer.forEach(idx=>{
+        const c = document.createElement('button');
+        c.className='chip placed'; c.textContent=shuffled[idx];
+        c.onclick=()=>{ Sound.click(); answer=answer.filter(a=>a!==idx); render(); };
+        areaEl.appendChild(c);
+      });
+    }
+    render();
+    document.getElementById('battle-reset').onclick = ()=>{ answer=[]; render(); };
+    document.getElementById('battle-submit').onclick = ()=>{
+      const built = answer.map(idx=>shuffled[idx]).join(' ');
+      const correct = built.toLowerCase() === words.join(' ').toLowerCase();
+      judgeAnswer(correct, null, null, correct ? null : ('Correct answer: "'+words.join(' ')+'"'));
+    };
+
+  } else if (card.type==='speak'){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    box.innerHTML = `
+      <div class="battle-msg">Say this sentence aloud:</div>
+      <div class="battle-msg" style="font-weight:700;">"${card.sentence}"</div>
+      <div class="center-col"><button id="battle-mic">🎤</button><div class="transcript-box" id="battle-transcript">Tap the mic and speak.</div></div>
+      <div class="row-btns" id="battle-speak-actions"></div>`;
+    const micBtn = document.getElementById('battle-mic'), transcriptBox = document.getElementById('battle-transcript'), actions = document.getElementById('battle-speak-actions');
+    function scoreTranscript(t){
+      const norm = s => s.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(Boolean);
+      const target = new Set(norm(card.sentence));
+      const said = norm(t);
+      if (said.length===0) return 0;
+      let hit = 0; said.forEach(w=>{ if (target.has(w)) hit++; });
+      return hit / target.size;
+    }
+    function finish(ratio, shown){
+      const correct = ratio >= 0.6;
+      transcriptBox.textContent = shown + '  (' + Math.round(ratio*100) + '% match)';
+      actions.innerHTML = `<button class="btn" id="battle-speak-next">Continue</button>`;
+      document.getElementById('battle-speak-next').onclick = ()=>judgeAnswer(correct);
+    }
+    if (SR) {
+      const rec = new SR();
+      rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+      micBtn.onclick = ()=>{ micBtn.classList.add('listening'); transcriptBox.textContent='Listening...'; try{ rec.start(); }catch(e){} };
+      rec.onresult = (e)=>{ const said=e.results[0][0].transcript; micBtn.classList.remove('listening'); finish(scoreTranscript(said), '"'+said+'"'); };
+      rec.onerror = ()=>{
+        micBtn.classList.remove('listening');
+        transcriptBox.textContent = "Couldn't hear you — try again or continue below.";
+        actions.innerHTML = `<button class="btn secondary" id="battle-retry">Retry</button><button class="btn" id="battle-skip">I said it — Continue</button>`;
+        document.getElementById('battle-retry').onclick = ()=>micBtn.click();
+        document.getElementById('battle-skip').onclick = ()=>judgeAnswer(true);
+      };
+    } else {
+      micBtn.style.display = 'none';
+      transcriptBox.textContent = 'Voice recognition is not supported on this browser. Type what you would say:';
+      box.querySelector('.center-col').insertAdjacentHTML('beforeend',
+        `<input id="battle-fallback" style="width:90%;padding:8px;margin-top:8px;border-radius:10px;border:1px solid #ecd9c0;background:#fffdf8;color:#6a5240;" placeholder="Type the sentence here"/>`);
+      actions.innerHTML = `<button class="btn" id="battle-check">Check</button>`;
+      document.getElementById('battle-check').onclick = ()=>{
+        const val = document.getElementById('battle-fallback').value;
+        finish(scoreTranscript(val), '"'+val+'"');
+      };
+    }
+  }
+}
+
+const MOVES = [
+  { name:'Quick Word',   icon:'⚡', dmgBonus:0,  scoreBonus:10 },
+  { name:'Vocab Strike', icon:'📖', dmgBonus:8,  scoreBonus:5  },
+  { name:'Grammar Slam', icon:'💥', dmgBonus:16, scoreBonus:2  },
+  { name:'Mega Blast',   icon:'✨', dmgBonus:24, scoreBonus:0  },
+];
+
+function judgeAnswer(correct, chosenBtn, correctBtn, note){
+  if (chosenBtn) chosenBtn.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct && correctBtn) correctBtn.classList.add('correct');
+  correct ? Sound.correct() : Sound.wrong();
+
+  const attackerName = Battle.summon ? THEME[Battle.summon].creature : PlayerProfile.name;
+
+  if (!correct){
+    Battle.streak = 0;
+    updateComboBadge();
+    addScore(5);
+    recordCompletion(Battle.zone, false);
+    setTimeout(()=>{
+      Battle.playerHP = Math.max(0, Battle.playerHP - Battle.hitDmg);
+      shakeEl('battle-player-sprite'); updateBattleHP();
+      if (Battle.playerHP<=0) { endBattle(false); return; }
+      showBattleMessage((note?note+'<br>':'')+`😵 Ouch! The guardian counters ${attackerName}! Combo reset.`, nextRound);
+    }, chosenBtn ? 700 : 200);
+    return;
+  }
+
+  // Correct! Bump the streak, then let the player pick an attack move.
+  Battle.streak++;
+  updateComboBadge();
+  setTimeout(()=>showMoveSelect(note), chosenBtn ? 500 : 150);
+}
+
+function showMoveSelect(note){
+  const box = document.getElementById('battle-box');
+  const comboMsg = Battle.streak >= 2 ? `🔥 Combo x${Battle.streak}! ` : '';
+  box.innerHTML = `
+    <div class="battle-msg">${note?note+'<br>':''}${comboMsg}✅ Correct! Choose your attack!</div>
+    <div class="battle-moves" id="battle-move-select"></div>`;
+  const sel = document.getElementById('battle-move-select');
+  MOVES.forEach(m=>{
+    const b = document.createElement('button');
+    b.className = 'move-btn';
+    b.innerHTML = `${m.icon} <b>${m.name}</b><br><span style="font-size:10px;">+${m.dmgBonus} dmg${m.scoreBonus?', +'+m.scoreBonus+' pts':''}</span>`;
+    b.onclick = ()=>{ Array.from(sel.children).forEach(x=>x.disabled=true); executeAttack(m); };
+    sel.appendChild(b);
+  });
+}
+
+function executeAttack(move){
+  Sound.click();
+  const attackerName = Battle.summon ? THEME[Battle.summon].creature : PlayerProfile.name;
+  const streakDmg = Math.min(Battle.streak-1, 3) * 8; // +8 dmg per extra streak, capped at +24
+  const totalDmg = Battle.hitDmg + move.dmgBonus + streakDmg;
+  addScore(20 + move.scoreBonus);
+  recordCompletion(Battle.zone, true);
+
+  setTimeout(()=>{
+    Battle.enemyHP = Math.max(0, Battle.enemyHP - totalDmg);
+    shakeEl('battle-enemy-sprite'); updateBattleHP();
+    if (Battle.enemyHP<=0) { endBattle(true); return; }
+    showBattleMessage(`💥 ${attackerName} used ${move.name}! It's a hit! (${totalDmg} dmg)`, nextRound);
+  }, 300);
+}
+
+function updateComboBadge(){
+  const el = document.getElementById('combo-badge');
+  if (Battle.streak >= 2) {
+    el.textContent = '🔥 x'+Battle.streak;
+    el.classList.add('show');
+  } else {
+    el.classList.remove('show');
+  }
+}
+
+function shakeEl(id){
+  const el = document.getElementById(id);
+  el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+}
+
+function endBattle(victory){
+  const zone = Battle.zone, scene = Battle.scene;
+  const th = THEME[zone];
+  if (victory) {
+    spawnStarBurst();
+    if (!Battle.isWild) defeatGuardian(zone, Battle.guardianKey);
+  }
+  const box = document.getElementById('battle-box');
+
+  if (Battle.isWild) {
+    const title = victory ? '🎉 You scared off the wild creature!' : '💨 The wild creature fled... better luck next time!';
+    box.innerHTML = `
+      <div class="battle-msg" style="font-weight:700;">${title}</div>
+      <div class="battle-msg" style="font-size:13px;">Wild encounters are great practice — no risk to your chapter progress!</div>
+      <div class="row-btns"><button class="btn" id="battle-close">Continue</button></div>`;
+    document.getElementById('battle-close').onclick = ()=>{
+      document.getElementById('battle-screen').classList.remove('show');
+      closeDialogue(scene);
+    };
+    return;
+  }
+
+  const count = (State.defeated[zone]||[]).length;
+  const statusLine = isMastered(zone)
+    ? `⭐ Chapter ${th.n} mastered! All ${TOTAL_GUARDIANS} guardians defeated!`
+    : `Guardians defeated: ${count}/${TOTAL_GUARDIANS} — beat them all to master this chapter.`;
+  box.innerHTML = `
+    <div class="battle-msg" style="font-weight:700;">${victory ? '🎉 Victory! You defeated the '+th.name+' '+Battle.title+'!' : '💫 Defeated... but every battle makes you stronger!'}</div>
+    <div class="battle-msg" style="font-size:13px;">${statusLine}</div>
+    <div class="row-btns">
+      <button class="btn secondary" id="battle-again">Battle Again</button>
+      <button class="btn" id="battle-close">Continue</button>
+    </div>`;
+  document.getElementById('battle-again').onclick = ()=>startBattle(zone, scene, Battle.summon, Battle.title, Battle.guardianKey);
+  document.getElementById('battle-close').onclick = ()=>{
+    document.getElementById('battle-screen').classList.remove('show');
+    closeDialogue(scene);
+  };
+}
+
+/* =========================================================================
+   VIRTUAL JOYSTICK + ACTION BUTTON
+   ========================================================================= */
+window.__joy = { x:0, y:0 };
+(function setupControls(){
+  const zone = document.getElementById('joy-zone');
+  const thumb = document.getElementById('joy-thumb');
+  let dragging = false, originX=0, originY=0;
+  const maxDist = 40;
+
+  function setThumb(dx,dy){
+    thumb.style.left = (38+dx) + 'px';
+    thumb.style.top = (38+dy) + 'px';
+  }
+  function resetThumb(){ setThumb(0,0); thumb.classList.remove('active'); window.__joy.x=0; window.__joy.y=0; }
+
+  function start(e){
+    dragging = true; thumb.classList.add('active');
+    const rect = zone.getBoundingClientRect();
+    originX = rect.left + rect.width/2; originY = rect.top + rect.height/2;
+    move(e);
+  }
+  function move(e){
+    if (!dragging) return;
+    const p = e.touches ? e.touches[0] : e;
+    let dx = p.clientX - originX, dy = p.clientY - originY;
+    const dist = Math.hypot(dx,dy);
+    if (dist > maxDist) { dx = dx/dist*maxDist; dy = dy/dist*maxDist; }
+    setThumb(dx,dy);
+    window.__joy.x = dx/maxDist; window.__joy.y = dy/maxDist;
+  }
+  function end(){ dragging=false; resetThumb(); }
+
+  zone.addEventListener('touchstart', e=>{ e.preventDefault(); start(e); }, {passive:false});
+  zone.addEventListener('touchmove', e=>{ e.preventDefault(); move(e); }, {passive:false});
+  zone.addEventListener('touchend', e=>{ e.preventDefault(); end(); }, {passive:false});
+  zone.addEventListener('mousedown', e=>{ start(e); });
+  window.addEventListener('mousemove', e=>{ if(dragging) move(e); });
+  window.addEventListener('mouseup', end);
+
+  const actionBtn = document.getElementById('action-btn');
+  actionBtn.addEventListener('click', ()=>{
+    Sound.click();
+    if (State.dialogueOpen) {
+      const btn = document.getElementById('btn-close') || document.getElementById('btn-done') || document.getElementById('btn-start');
+      if (btn) btn.click();
+      return;
+    }
+    const scene = window.__scene;
+    if (scene && scene.nearbyBoard) {
+      State.dialogueOpen = true;
+      scene.activeNpc = null;
+      scene.player.body.setVelocity(0,0);
+      scene.player.safePos = { x: scene.player.x, y: scene.player.y };
+      openBoardDialogue(scene.nearbyBoard.zone, scene.nearbyBoard.kind, scene);
+      return;
+    }
+    showHint('Walk into a guardian to start a challenge, or press TALK near a board to read it!');
+  });
+
+  // Browsers require a user gesture before audio can play — unlock on first touch/click anywhere
+  const unlockOnce = ()=>{ Sound.unlock(); window.removeEventListener('pointerdown', unlockOnce); };
+  window.addEventListener('pointerdown', unlockOnce);
+
+  const soundBtn = document.getElementById('sound-toggle');
+  soundBtn.textContent = Sound.isMuted() ? '🔇' : '🔊';
+  soundBtn.addEventListener('click', ()=>{
+    const muted = Sound.toggleMute();
+    soundBtn.textContent = muted ? '🔇' : '🔊';
+    if (!muted) Sound.click();
+  });
+
+  document.getElementById('hud-badges').addEventListener('click', openProgressModal);
+  document.getElementById('progress-close-btn').addEventListener('click', ()=>{
+    Sound.click();
+    document.getElementById('progress-modal').classList.remove('show');
+  });
+
+  const resetBtn = document.getElementById('reset-btn');
+  resetBtn.addEventListener('click', ()=>{
+    if (confirm('Reset all progress and score? This cannot be undone.')) resetProgress();
+  });
+})();
+
+/* =========================================================================
+   CHARACTER CREATION
+   ========================================================================= */
+loadProgress();
+loadProfile();
+buildBadgeHUD();
+refreshBadgeStates();
+document.getElementById('score-val').textContent = State.score;
+
+function openCharacterCreation(isEdit){
+  if (isEdit) State.dialogueOpen = true;
+  const ccCanvas = document.getElementById('cc-preview');
+  const ccCtx = ccCanvas.getContext('2d');
+  const nameInput = document.getElementById('cc-name');
+  const dirLabel = document.getElementById('cc-dir-label');
+  const dirs = ['down','left','up','right'];
+  let dirIdx = 0;
+
+  function redrawPreview(){
+    ccCtx.clearRect(0,0,ccCanvas.width,ccCanvas.height);
+    ccCtx.save();
+    ccCtx.scale(3,3);
+    drawPlayer(ccCtx, 30, 38, dirs[dirIdx], 0, PlayerProfile.custom);
+    ccCtx.restore();
+  }
+
+  function buildSwatches(containerId, options, currentValueGetter, onPick){
+    const row = document.getElementById(containerId);
+    row.innerHTML = '';
+    options.forEach(opt=>{
+      const color = typeof opt === 'string' ? opt : opt.light;
+      const el = document.createElement('div');
+      el.className = 'cc-swatch';
+      el.style.background = typeof opt === 'string' ? opt : `linear-gradient(135deg, ${opt.light}, ${opt.dark})`;
+      if (currentValueGetter() === color) el.classList.add('selected');
+      el.onclick = ()=>{
+        Sound.click();
+        onPick(opt);
+        Array.from(row.children).forEach(c=>c.classList.remove('selected'));
+        el.classList.add('selected');
+        redrawPreview();
+      };
+      row.appendChild(el);
+    });
+  }
+
+  buildSwatches('cc-skin-row', SKIN_OPTIONS, ()=>PlayerProfile.custom.skin, (opt)=>{ PlayerProfile.custom.skin = opt; });
+  buildSwatches('cc-hair-row', HAIR_OPTIONS, ()=>PlayerProfile.custom.hair, (opt)=>{ PlayerProfile.custom.hair = opt; });
+  buildSwatches('cc-outfit-row', OUTFIT_OPTIONS, ()=>PlayerProfile.custom.shirt, (opt)=>{ PlayerProfile.custom.shirt = opt.light; PlayerProfile.custom.shirtDark = opt.dark; });
+
+  const genderRow = document.getElementById('cc-gender-row');
+  genderRow.innerHTML = '';
+  GENDER_OPTIONS.forEach(g=>{
+    const el = document.createElement('div');
+    el.className = 'cc-gender-pill' + (PlayerProfile.custom.gender===g.id ? ' selected' : '');
+    el.textContent = g.label;
+    el.onclick = ()=>{
+      Sound.click();
+      PlayerProfile.custom.gender = g.id;
+      Array.from(genderRow.children).forEach(c=>c.classList.remove('selected'));
+      el.classList.add('selected');
+      redrawPreview();
+    };
+    genderRow.appendChild(el);
+  });
+
+  nameInput.value = PlayerProfile.name === 'Traveler' ? '' : PlayerProfile.name;
+
+  document.getElementById('cc-dir-left').onclick = ()=>{ Sound.click(); dirIdx = (dirIdx+3)%4; dirLabel.textContent = 'Facing: '+dirs[dirIdx][0].toUpperCase()+dirs[dirIdx].slice(1); redrawPreview(); };
+  document.getElementById('cc-dir-right').onclick = ()=>{ Sound.click(); dirIdx = (dirIdx+1)%4; dirLabel.textContent = 'Facing: '+dirs[dirIdx][0].toUpperCase()+dirs[dirIdx].slice(1); redrawPreview(); };
+
+  const startBtn = document.getElementById('cc-start-btn');
+  startBtn.textContent = isEdit ? 'Save Changes ✨' : "Start Adventure! 🌟";
+  startBtn.onclick = ()=>{
+    Sound.unlock(); Sound.click();
+    PlayerProfile.name = nameInput.value.trim().slice(0,16) || 'Traveler';
+    saveProfile();
+    document.getElementById('char-create').classList.add('hidden');
+    if (isEdit && window.__scene) {
+      applyProfileToScene(window.__scene);
+      State.dialogueOpen = false;
+    } else if (!isEdit) {
+      startGame();
+    }
+  };
+
+  document.getElementById('char-create').classList.remove('hidden');
+  redrawPreview();
+}
+
+function applyProfileToScene(scene){
+  // Live re-skin: regenerate the 8 player textures with the new colors and refresh the sprite/name
+  ['down','up','left','right'].forEach(dir=>{
+    [0,1].forEach(frame=>{
+      const key = 'player_'+dir+'_'+frame;
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+      makeTex(scene, key, 30, 38, (ctx,w,h)=>{ drawPlayer(ctx,w,h,dir,frame,PlayerProfile.custom); });
+    });
+  });
+  scene.player.setTexture('player_'+scene.player.dir+'_'+scene.player.frame2);
+  scene.nameLabel.setText(PlayerProfile.name);
+}
+
+openCharacterCreation(false);
+
+document.getElementById('edit-char-btn').addEventListener('click', ()=>{
+  openCharacterCreation(!!window.__scene);
+});
+
+document.getElementById('help-btn').addEventListener('click', openHelpModal);
+document.getElementById('help-close-btn').addEventListener('click', ()=>{
+  Sound.click();
+  document.getElementById('help-modal').classList.remove('show');
+  try { localStorage.setItem('m4eq_seen_help', '1'); } catch(e){}
+});
+
+function startGame(){
+  const config = {
+    type: Phaser.AUTO,
+    width: 800,
+    height: 600,
+    parent: 'game-container',
+    backgroundColor: '#e8ecd8',
+    pixelArt: true,
+    physics: { default: 'arcade', arcade: { gravity:{y:0}, debug:false } },
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    scene: [WorldScene],
+  };
+  window.game = new Phaser.Game(config);
+
+  let seenHelp = false;
+  try { seenHelp = localStorage.getItem('m4eq_seen_help') === '1'; } catch(e){}
+  if (!seenHelp) setTimeout(openHelpModal, 500);
+}
+</script>
+</body>
+</html>
