@@ -348,12 +348,12 @@
   }
 
   /* ---------- Progress summary modal ---------- */
-  #progress-modal {
+  #progress-modal, #duel-modal {
     position: absolute; inset: 0; z-index: 70; display: none;
     align-items: center; justify-content: center; background: rgba(120,90,70,0.35); padding: 16px;
   }
-  #progress-modal.show { display: flex; }
-  #progress-card {
+  #progress-modal.show, #duel-modal.show { display: flex; }
+  #progress-card, #duel-card {
     width: min(94%, 420px); max-height: 88vh; overflow-y: auto;
     background: linear-gradient(180deg, #fffaf2, #fdf0dd);
     border: 4px solid #f5c99b; border-radius: 20px;
@@ -503,9 +503,9 @@
 .dbox{ border:solid transparent; border-width:12px 12px 15px 12px; border-image:var(--u-dark) 22 22 28 22 fill / 12px 12px 15px 12px stretch;
   border-radius:0; background:#34353b; box-shadow:0 10px 26px rgba(0,0,0,.35); }
 
-.dbox,#progress-card,#help-card,#cc-card,#hud-title,#hud-score,.battle-nameplate,#signpost,#hint-toast{ background-clip:padding-box; }
+.dbox,#progress-card,#duel-card,#help-card,#cc-card,#hud-title,#hud-score,.battle-nameplate,#signpost,#hint-toast{ background-clip:padding-box; }
 /* paper cards */
-#progress-card,#help-card,#cc-card{ border:solid transparent; border-width:12px 12px 15px 12px; border-image:var(--u-paper) 22 22 28 22 fill / 12px 12px 15px 12px stretch;
+#progress-card,#duel-card,#help-card,#cc-card{ border:solid transparent; border-width:12px 12px 15px 12px; border-image:var(--u-paper) 22 22 28 22 fill / 12px 12px 15px 12px stretch;
   border-radius:0; background:#fdeccb; box-shadow:0 12px 30px rgba(90,50,30,.3); }
 #hud-title,#hud-score,.battle-nameplate{ border:solid transparent; border-width:7px 7px 9px 7px; border-image:var(--u-paper) 22 22 28 22 fill / 7px 7px 9px 7px stretch;
   border-radius:0; background:none; box-shadow:none; }
@@ -592,6 +592,15 @@
 #lg-go{ width:100%; margin-top:2px; }
 #lg-mode{ font-size:11px; color:#9a7b5c; margin-top:10px; }
 #lg-teacher{ margin-top:8px; font-size:11px; } #lg-teacher a{ color:#9a7b5c; }
+  .duel-chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:6px; }
+  .duel-chip { font-family:inherit; font-size:12px; font-weight:700; padding:5px 9px; border-radius:12px; border:2px solid #ecd2b0; background:#fff7ea; color:#6a5240; cursor:pointer; }
+  .duel-chip.on { background:#f7c97e; border-color:#e0a24a; }
+  .duel-chip:disabled { opacity:.45; cursor:not-allowed; }
+  .duel-row { display:flex; align-items:center; gap:8px; padding:8px 10px; margin-bottom:8px; border-radius:14px; background:#fff7ea; border:2px solid #f0d9b8; text-align:left; }
+  .duel-rank { font-size:22px; width:30px; text-align:center; }
+  .duel-info { flex:1; font-size:13px; color:#6a4523; line-height:1.35; }
+  .duel-info span { font-size:11px; color:#9a7b5c; }
+  .duel-go { padding:6px 10px; font-size:12px; }
 </style>
 </head>
 <body>
@@ -652,7 +661,7 @@
 
   <div id="signpost"></div>
   <div id="hint-toast"></div>
-  <div id="build-stamp">build 2026-11-09 · v53 (login via sheet, cloud sync)</div>
+  <div id="build-stamp">build 2026-12-07 · v54 (challenger duels)</div>
 
   <div id="controls">
     <div id="joy-zone">
@@ -693,6 +702,13 @@
     </div>
   </div>
 
+  <div id="duel-modal">
+    <div id="duel-card">
+      <div id="progress-title">⚔️ Challenger Hall</div>
+      <div id="duel-body"></div>
+      <button class="btn" id="duel-close-btn" style="margin-top:6px;">Close</button>
+    </div>
+  </div>
   <div id="progress-modal">
     <div id="progress-card">
       <div id="progress-title">📊 Your Journey</div>
@@ -1392,7 +1408,7 @@ function exportContentPack(){
 // ---- Learning stats: per-chapter accuracy + a "Review Mistakes" list (persisted separately) ----
 const STATS_KEY = 'm4eq_stats_v1' + KS;
 const Stats = { acc:{}, mistakes:[] };
-(function(){ try { const d = JSON.parse(localStorage.getItem(STATS_KEY)||'null'); if (d){ Stats.acc = d.acc||{}; Stats.mistakes = Array.isArray(d.mistakes)?d.mistakes:[]; } } catch(e){} })();
+(function(){ try { const d = JSON.parse(localStorage.getItem(STATS_KEY)||'null'); if (d){ Stats.acc = d.acc||{}; Stats.mistakes = Array.isArray(d.mistakes)?d.mistakes:[]; if (d.duel && d.duel.wins) Stats.duel = d.duel; } } catch(e){} })();
 function saveStats(){ try { localStorage.setItem(STATS_KEY, JSON.stringify(Stats)); } catch(e){} syncDirty(); }
 function cardText(c){
   if (c.type==='listen') return '🔊 '+c.q+' — "'+c.text+'"';
@@ -1403,10 +1419,11 @@ function cardAnswer(c){
   if (c.choices && typeof c.correct==='number') return c.choices[c.correct];
   return c.sentence || '';
 }
-function recordAnswer(zone, card, correct){
+function recordAnswer(zone, card, correct, ms){
   if (!zone || !card) return;
   const a = Stats.acc[zone] || (Stats.acc[zone] = {ok:0, bad:0});
   correct ? a.ok++ : a.bad++;
+  if (correct && ms>0 && (card.type==='mcq' || card.type==='grammar')) { a.t = (a.t||0) + ms; a.n = (a.n||0) + 1; }   // answer speed (ms), for the Challenger board
   const text = cardText(card);
   const i = Stats.mistakes.findIndex(m=>m.unit===zone && m.text===text);
   if (!correct) {
@@ -1583,7 +1600,7 @@ function buildReport(){
     no:Session?Session.no:null, sid:Session?Session.sid:null, room:Session?Session.room||'':'', verified:!!(Session&&Session.verified), at:new Date().toISOString(),
     score:State.score, coins:Wallet.coins, streak:currentStreak(), todayOk:Wallet.todayOk,
     units: UNITS.map(u=>{ const a = Stats.acc[u.id]||{ok:0,bad:0};
-      return { id:u.id, n:u.n, name:u.name, ok:a.ok, bad:a.bad, defeated:(State.defeated[u.id]||[]).length, total:TOTAL_GUARDIANS, mastered:!!isMastered(u.id), opened:State.opened.has(u.id) }; }),
+      return { id:u.id, n:u.n, name:u.name, ok:a.ok, bad:a.bad, defeated:(State.defeated[u.id]||[]).length, total:TOTAL_GUARDIANS, mastered:!!isMastered(u.id), opened:State.opened.has(u.id), avg:(a.n?Math.round(a.t/a.n):0) }; }),
     mistakes: Stats.mistakes.map(m=>({ unit:m.unit, text:m.text, answer:m.answer, miss:m.miss||1 }))
   };
 }
@@ -1616,7 +1633,7 @@ var _sync = { t:null, ok:0 };
 function syncPayload(){
   const r = buildReport();
   return { t:'progress', sid:Session.sid, no:Session.no, room:Session.room||'', test:!!Session.test, nick:PlayerProfile.name,
-           score:r.score, coins:r.coins, streak:r.streak, at:r.at, u:r.units.map(u=>[u.ok,u.bad,u.defeated,u.mastered?1:0]) };
+           score:r.score, coins:r.coins, streak:r.streak, at:r.at, u:r.units.map(u=>[u.ok,u.bad,u.defeated,u.mastered?1:0,u.avg||0]) };
 }
 function syncNow(beacon){
   clearTimeout(_sync.t); _sync.t = null;
@@ -1634,7 +1651,7 @@ document.addEventListener('visibilitychange', ()=>{ if (document.hidden && _sync
 function openProgressModal(){
   Sound.click();
   const list = document.getElementById('progress-list');
-  list.innerHTML = `<div style="text-align:center; font-weight:700; color:#6a4523; margin-bottom:8px;">🔑 Keys: ${keysHeld()}</div>` + dailyQuestHTML() + (Session ? `<div style="font-size:11px;color:#9a7b5c;margin:-4px 0 8px;">${getSyncUrl() ? (Session.test ? '☁️ บัญชีทดสอบครู' : '☁️ ส่งความคืบหน้าให้ครูอัตโนมัติ') : '☁️ ยังไม่ได้เชื่อมระบบรายงานของครู'}${Session.room ? ' · ห้อง '+Session.room : ''} · เลขที่ ${Session.no}</div>` : '') + UNITS.map(u=>{
+  list.innerHTML = `<div style="text-align:center; font-weight:700; color:#6a4523; margin-bottom:8px;">🔑 Keys: ${keysHeld()}</div>` + dailyQuestHTML() + `<div class="row-btns" style="margin:0 0 10px;"><button class="btn" id="open-duel-btn">⚔️ Challenger Hall</button></div>` + (Session ? `<div style="font-size:11px;color:#9a7b5c;margin:-4px 0 8px;">${getSyncUrl() ? (Session.test ? '☁️ บัญชีทดสอบครู' : '☁️ ส่งความคืบหน้าให้ครูอัตโนมัติ') : '☁️ ยังไม่ได้เชื่อมระบบรายงานของครู'}${Session.room ? ' · ห้อง '+Session.room : ''} · เลขที่ ${Session.no}</div>` : '') + UNITS.map(u=>{
     const locked = !isUnlocked(u.id);
     const mastered = isMastered(u.id);
     const count = (State.defeated[u.id]||[]).length;
@@ -1653,6 +1670,7 @@ function openProgressModal(){
         <span style="color:#5a9a6a; font-weight:700;">✓ ${m.answer}</span>
       </div>`).join('') + `</div>
     <div class="row-btns" style="margin-top:10px;"><button class="btn" id="practice-mistakes-btn">🔁 Practice these mistakes</button></div>` : '');
+  const dbtn = document.getElementById('open-duel-btn'); if (dbtn) dbtn.onclick = ()=>openDuelModal();
   const pm = document.getElementById('practice-mistakes-btn');
   if (pm) pm.onclick = startPracticeBattle;
   document.getElementById('progress-modal').classList.add('show');
@@ -3585,7 +3603,7 @@ function openSummonSelect(zone, scene, title, guardianKey){
    in a town's room (Guardian, Apprentice, Rival) to master that chapter and
    unlock the next one.
    ========================================================================= */
-const Battle = { practice:null, zone:null, scene:null, title:'Guardian', guardianKey:'main', playerHP:100, enemyHP:100, hitDmg:34, streak:0, summon:null, isWild:false };
+const Battle = { practice:null, zone:null, scene:null, title:'Guardian', guardianKey:'main', playerHP:100, enemyHP:100, hitDmg:34, streak:0, summon:null, isWild:false, duel:null, t0:0 };
 
 function triggerWildEncounter(scene){
   if (State.dialogueOpen) return;
@@ -3600,26 +3618,27 @@ function triggerWildEncounter(scene){
   startBattle(zone, scene, null, 'Wild Creature', null, true);
 }
 
-function startBattle(zone, scene, summonId, title, guardianKey, isWild, practiceDeck){
+function startBattle(zone, scene, summonId, title, guardianKey, isWild, practiceDeck, duel){
   Sound.music('battle');
   dOverlay.classList.remove('show');
   Battle.practice = practiceDeck ? { deck: practiceDeck, i: 0 } : null;
+  Battle.duel = duel || null;
   const th = THEME[zone];
   Battle.zone = zone; Battle.scene = scene;
   Battle.isWild = !!isWild;
   Battle.guardianKey = guardianKey || 'main';
   Battle.title = title || 'Guardian';
-  Battle.playerHP = 100; Battle.enemyHP = (Battle.isWild && !Battle.practice) ? 60 : 100;
+  Battle.playerHP = 100; Battle.enemyHP = (Battle.isWild && !Battle.practice && !Battle.duel) ? 60 : 100;
   Battle.streak = 0;
   Battle.summon = summonId || null;
   if (Battle.summon) State.lastSummon = Battle.summon;
   updateComboBadge();
 
-  document.getElementById('battle-enemy-name').textContent = Battle.practice ? 'Mistake Monster' : (Battle.isWild ? ('Wild '+th.icon+' Creature') : (th.name+' '+Battle.title));
+  document.getElementById('battle-enemy-name').textContent = Battle.duel ? ('⚔️ '+Battle.duel.opp.name) : Battle.practice ? 'Mistake Monster' : (Battle.isWild ? ('Wild '+th.icon+' Creature') : (th.name+' '+Battle.title));
   const enemyEl = document.getElementById('battle-enemy-emoji');
   const gArt = (!Battle.isWild && !Battle.practice && RealImg.guardians) ? RealImg.guardians[zone+'_'+Battle.guardianKey] : null;
   if (gArt && gArt.src) enemyEl.innerHTML = '<img alt="" src="'+gArt.src+'" style="height:150px; width:auto; display:block; filter:drop-shadow(0 4px 3px rgba(60,40,20,.35));">';
-  else enemyEl.textContent = Battle.practice ? '👾' : th.icon;
+  else enemyEl.textContent = Battle.duel ? (Battle.duel.opp.bot ? '🤖' : '🥷') : (Battle.practice ? '👾' : th.icon);
 
   const bpCtx = document.getElementById('battle-player-canvas').getContext('2d');
   bpCtx.clearRect(0,0,90,114);
@@ -3640,7 +3659,9 @@ function startBattle(zone, scene, summonId, title, guardianKey, isWild, practice
 
   updateBattleHP();
   document.getElementById('battle-screen').classList.add('show');
-  const introMsg = Battle.practice
+  const introMsg = Battle.duel
+    ? `⚔️ Duel! ${Battle.duel.opp.name} challenges you. ${DUEL_ROUNDS} fresh questions — answer correctly AND faster to score!`
+    : Battle.practice
     ? `🔁 Practice round! Answer your past mistakes correctly to beat the Mistake Monster. (${Battle.practice.deck.length} questions)`
     : Battle.isWild
     ? `${summonMsg}✨ Something rustles in the tall grass... a wild creature appears!`
@@ -3665,6 +3686,7 @@ function showBattleMessage(msg, onNext){
 }
 
 function nextRound(){
+  if (Battle.duel) { duelNext(); return; }
   if (Battle.practice) {
     const pr = Battle.practice;
     if (pr.i >= pr.deck.length) { endBattle(true); return; }   // every question practised
@@ -3694,6 +3716,7 @@ function startPracticeBattle(){
 }
 
 function renderBattleCard(card){
+  Battle.t0 = performance.now();
   const box = document.getElementById('battle-box');
   Battle.card = card;
 
@@ -3827,7 +3850,9 @@ const MOVES = [
 ];
 
 function judgeAnswer(correct, chosenBtn, correctBtn, note){
-  recordAnswer(Battle.zone, Battle.card, correct);
+  const dt = Math.min(30000, Math.max(0, performance.now() - (Battle.t0 || performance.now())));
+  recordAnswer(Battle.zone, Battle.card, correct, dt);
+  if (Battle.duel) { duelJudge(correct, chosenBtn, correctBtn, dt); return; }
   if (chosenBtn) chosenBtn.classList.add(correct ? 'correct' : 'wrong');
   if (!correct && correctBtn) correctBtn.classList.add('correct');
   correct ? Sound.correct(Battle.streak+1) : Sound.wrong();
@@ -3977,6 +4002,247 @@ function endBattle(victory){
     closeDialogue(scene);
   };
 }
+
+// ===== Challenger Hall: duel the fastest & most accurate classmates (fresh questions every time) =====
+// Authored duel questions (separate from BANK so a duel never repeats the guardian questions).
+// Each card: [prompt, [choices], correctIndex]. Choices are shuffled at runtime.
+const DUEL_RAW = {
+  u1: [
+    ["Mina felt ______ when she heard she had won the prize.", ["excited","exciting","excite","excitement"], 0],
+    ["That was the most ______ film I've ever seen — I was terrified!", ["frightened","frightening","frighten","fright"], 1],
+    ["I was ______ by the magic trick; I couldn't work out how he did it.", ["amazed","amazing","amaze","amazement"], 0],
+    ["It's an ______ story, so everyone listened carefully.", ["interested","interesting","interest","interests"], 1],
+    ["We ______ for the bus for forty minutes, and it still hasn't come.", ["waited","have been waiting","was waiting","will wait"], 1],
+    ["She ______ the piano since she was six.", ["plays","has been playing","was playing","is playing"], 1],
+    ["Why are your hands so dirty? — I ______ in the garden since lunch.", ["work","have been working","worked","am working"], 1],
+    ["How long ______ English?", ["do you learn","have you been learning","did you learn","are you learned"], 1],
+    ["He's ______ with his test result because he studied hard.", ["satisfied","satisfying","satisfy","satisfaction"], 0],
+    ["The ______ noise from the street kept me awake all night.", ["annoyed","annoying","annoy","annoyance"], 1]
+  ],
+  u2: [
+    ["When I arrived, my friends ______ for me for an hour.", ["had been waiting","have been waiting","had waiting","are waiting"], 0],
+    ["She was tired because she ______ all night.", ["had been studying","has been studying","was study","studies"], 0],
+    ["Which word means 'very happy and full of joy'?", ["delighted","furious","gloomy","anxious"], 0],
+    ["'Furious' means...", ["very angry","very tired","very shy","very hungry"], 0],
+    ["He felt ______ before the interview, so his hands were shaking.", ["nervous","generous","curious","jealous"], 0],
+    ["The ground was wet because it ______ for hours.", ["has been raining","had been raining","is raining","rains"], 1],
+    ["Which word is the opposite of 'cheerful'?", ["gloomy","delighted","thrilled","relaxed"], 0],
+    ["I ______ for ten minutes when I realised I had left my wallet at home.", ["had been walking","have been walking","am walking","walk"], 0],
+    ["She is so ______ that she always shares her lunch with friends.", ["generous","jealous","furious","anxious"], 0],
+    ["They were exhausted because they ______ football since morning.", ["had been playing","were playing","play","have played"], 0]
+  ],
+  u3: [
+    ["'สถานที่ท่องเที่ยว' in English is...", ["attraction","luggage","souvenir","passport"], 0],
+    ["'ของที่ระลึก' in English is...", ["souvenir","ticket","brochure","itinerary"], 0],
+    ["'กำหนดการเดินทาง' in English is...", ["itinerary","luggage","passport","receipt"], 0],
+    ["We will ______ arrive on time, so don't worry. (100% sure)", ["definitely","might","perhaps","maybe"], 0],
+    ["______ we'll take the night train, but we haven't decided yet.", ["Perhaps","Definitely","Certainly","Surely"], 0],
+    ["The festival was cancelled ______ the typhoon.", ["because of","because","although","despite"], 0],
+    ["______ being tired, they kept walking to the temple.", ["Despite","Because of","Because","So"], 0],
+    ["They enjoyed the trip ______ the bad weather.", ["despite","because","so","because of"], 0],
+    ["'มัคคุเทศก์' in English is...", ["tour guide","passenger","receptionist","pilot"], 0],
+    ["Which word means 'a trip on a ship for pleasure'?", ["cruise","flight","commute","hike"], 0]
+  ],
+  u4: [
+    ["She taught ______ to play the guitar.", ["herself","himself","themselves","itself"], 0],
+    ["The boys introduced ______ to the new teacher.", ["themselves","theirselves","them","itself"], 0],
+    ["I cut ______ while I was cooking.", ["myself","me","mine","my"], 0],
+    ["It was ______ a difficult exam that nobody finished on time.", ["such","so","very","too"], 0],
+    ["The exam was ______ difficult that nobody finished on time.", ["so","such","such a","too"], 0],
+    ["He's ______ talented singer that everyone knows his name.", ["such a","so","such","too"], 0],
+    ["A person who designs buildings is called an ______.", ["architect","accountant","electrician","journalist"], 0],
+    ["'นักบัญชี' in English is...", ["accountant","architect","engineer","journalist"], 0],
+    ["She ______ become a doctor; she's top of her class. (very confident)", ["will definitely","may possibly","won't","might not"], 0],
+    ["Nobody helped me, so I did the homework by ______.", ["myself","me","my","mine"], 0]
+  ],
+  u5: [
+    ["The window ______ by the children yesterday.", ["was broken","broke","is broken","has broke"], 0],
+    ["The new bridge ______ next year.", ["will be built","will build","is built","built"], 0],
+    ["These cars ______ in Thailand.", ["are made","make","is made","making"], 0],
+    ["The pipes ______ by a plumber last week.", ["were repaired","repaired","are repaired","have repair"], 0],
+    ["'ค้อน' in English is...", ["hammer","screwdriver","ladder","drill"], 0],
+    ["'บันได' in English is...", ["ladder","hammer","bucket","wrench"], 0],
+    ["Our car ______ of petrol, so we had to push it.", ["ran out","ran into","ran away","ran over"], 0],
+    ["Be careful! The car almost ______ that cyclist.", ["ran over","ran out of","ran away","ran up"], 0],
+    ["The leak ______ by the plumber at the moment.", ["is being fixed","is fixing","fixes","was fix"], 0],
+    ["The report ______ yet.", ["hasn't been finished","hasn't finished","didn't finish","isn't finish"], 0]
+  ],
+  u6: [
+    ["The box is ______ heavy to lift.", ["too","enough","very","so"], 0],
+    ["She isn't tall ______ to reach the shelf.", ["enough","too","so","very"], 0],
+    ["He ______ lives in Bangkok; he moved to Chiang Mai.", ["no longer","not longer","no more","none longer"], 0],
+    ["'ขยะ' in English is...", ["waste","pollution","climate","energy"], 0],
+    ["'มลพิษ' in English is...", ["pollution","recycling","forest","resource"], 0],
+    ["Which word means 'to use again'?", ["reuse","reduce","destroy","waste"], 0],
+    ["The water is ______ dirty to drink.", ["too","enough","very","much"], 0],
+    ["Is the soup hot ______?", ["enough","too","so","very"], 0],
+    ["We should ______ the amount of plastic we use.", ["reduce","increase","ignore","produce"], 0],
+    ["That factory ______ pollutes the river; it closed last year.", ["no longer","no more","not any","none longer"], 0]
+  ],
+  u7: [
+    ["Tom runs ______ than his brother.", ["faster","fast","fastest","more fast"], 0],
+    ["She speaks English ______ in our class.", ["the most fluently","more fluently","fluent","most fluent"], 0],
+    ["He draws ______ than I do. (carefully)", ["more carefully","most carefully","carefuller","careful"], 0],
+    ["Of all the dancers, Nina danced ______. (beautifully)", ["the most beautifully","more beautiful","beautifulest","most beautiful"], 0],
+    ["She came home ______ than usual yesterday. (late)", ["later","more late","latest","the later"], 0],
+    ["He plays chess ______ of all my friends. (well)", ["the best","better","more well","the most well"], 0],
+    ["'การถ่ายภาพ' in English is...", ["photography","painting","gardening","cooking"], 0],
+    ["'งานอดิเรก' in English is...", ["hobby","habit","holiday","honour"], 0],
+    ["Which hobby involves growing flowers or vegetables?", ["gardening","knitting","fishing","collecting"], 0],
+    ["She works ______ than anyone else in the team. (hard)", ["harder","more hard","hardest","hardly"], 0]
+  ],
+  u8: [
+    ["What does 'hang up' mean?", ["end a phone call","wait a moment","relax with friends","stay cheerful"], 0],
+    ["Let's ______ at the café after school.", ["hang out","hang up","hang down","hang off"], 0],
+    ["______ you arrive, call me.", ["When","Because","Although","Despite"], 0],
+    ["I will wait here ______ you finish your homework.", ["until","because","although","so"], 0],
+    ["______ she was cooking, her brother was setting the table.", ["While","Until","Because of","Despite"], 0],
+    ["Please ______ a minute. I'll be right back.", ["hang on","hang up","hang out","hang down"], 0],
+    ["Don't give up! ______ there; things will get better.", ["Hang in","Hang up","Hang out","Hang down"], 0],
+    ["I'll call you ______ I get home.", ["as soon as","because","although","despite"], 0],
+    ["'ธรรมเนียม' (a traditional way of doing things) in English is...", ["custom","costume","customer","custody"], 0],
+    ["After she ______ dinner, she will do her homework.", ["finishes","will finish","finished","finishing"], 0]
+  ]
+};
+const DUEL_ROUNDS = 8;
+const DUEL_BOTS = [
+  { name:'Rex the Quiz Bot', acc:0.9, ms:8000, bot:true },
+  { name:'Pixel the Scholar', acc:0.8, ms:11000, bot:true },
+  { name:'Sprout the Learner', acc:0.7, ms:14000, bot:true }
+];
+Stats.duel = Stats.duel || { wins:{}, played:{} };
+const DUEL_SEEN_KEY = 'm4eq_duelseen_v1' + KS;
+function duelSeen(){ try { return JSON.parse(localStorage.getItem(DUEL_SEEN_KEY)||'{}'); } catch(e){ return {}; } }
+function duelBuildDeck(zone){
+  const raw = DUEL_RAW[zone] || [];
+  const seen = duelSeen(), recent = seen[zone] || [];
+  let idx = raw.map((_,i)=>i);
+  for (let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  idx.sort((a,b)=> (recent.includes(a)?1:0) - (recent.includes(b)?1:0));   // questions not used in the last duel first (stable)
+  const pick = idx.slice(0, DUEL_ROUNDS+1);
+  seen[zone] = pick.slice(0, DUEL_ROUNDS);
+  try { localStorage.setItem(DUEL_SEEN_KEY, JSON.stringify(seen)); } catch(e){}
+  return pick.map(i=>{
+    const [prompt, choices, correct] = raw[i];
+    const order = choices.map((_,k)=>k);
+    for (let k=order.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [order[k],order[j]]=[order[j],order[k]]; }
+    return { type:'mcq', prompt, choices: order.map(k=>choices[k]), correct: order.indexOf(correct), duel:true };
+  });
+}
+async function fetchBoard(zone){
+  const url = getSyncUrl(); let list = [];
+  if (url) {
+    const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 8000);
+    try { const r = await fetch(url + '?action=board&unit=' + encodeURIComponent(zone.replace('u','')), { signal: ctl.signal }); const d = await r.json(); if (d && d.ok && Array.isArray(d.board)) list = d.board; } catch(e){ /* offline: bots only */ } finally { clearTimeout(t); }
+  }
+  const me = (PlayerProfile.name||'').trim().toLowerCase();
+  list = list.filter(x=>x && x.nick && String(x.nick).trim().toLowerCase() !== me).slice(0,3)
+             .map(x=>({ name:String(x.nick).slice(0,16), acc:Math.max(0.5, Math.min(0.98, (x.acc||80)/100)), ms:Math.max(2500, x.ms||9000), bot:false }));
+  for (let i=0; list.length<3 && i<DUEL_BOTS.length; i++) list.push(DUEL_BOTS[i]);
+  return list;
+}
+let _duelUnit = null;
+async function openDuelModal(zone){
+  Sound.click();
+  document.getElementById('progress-modal').classList.remove('show');
+  const modal = document.getElementById('duel-modal');
+  _duelUnit = zone || _duelUnit || (UNITS.find(u=>isUnlocked(u.id))||UNITS[0]).id;
+  const chips = UNITS.map(u=>{
+    const lock = !isUnlocked(u.id);
+    return `<button class="duel-chip${u.id===_duelUnit?' on':''}" data-u="${u.id}" ${lock?'disabled':''}>${lock?'🔒':u.icon} ${u.n}</button>`;
+  }).join('');
+  const th = THEME[_duelUnit], wins = (Stats.duel.wins||{})[_duelUnit]||0;
+  document.getElementById('duel-body').innerHTML = `
+    <div class="duel-chips">${chips}</div>
+    <div style="font-weight:700;color:#6a4523;margin:6px 0 2px;">Ch.${th.n} ${th.name}</div>
+    <div style="font-size:11px;color:#9a7b5c;margin-bottom:8px;">Fastest + most accurate players. Duel = ${DUEL_ROUNDS} fresh questions, answer correctly <b>and faster</b> to score. Your wins here: 🏅 ${wins}</div>
+    <div id="duel-list"><div style="padding:14px;color:#9a7b5c;">Loading challengers…</div></div>`;
+  modal.classList.add('show');
+  modal.querySelectorAll('.duel-chip').forEach(b=>b.onclick=()=>{ if (!b.disabled) openDuelModal(b.dataset.u); });
+  const list = await fetchBoard(_duelUnit);
+  if (_duelUnit !== zone && zone) return;
+  const el = document.getElementById('duel-list'); if (!el || !modal.classList.contains('show')) return;
+  el.innerHTML = list.map((o,i)=>`
+    <div class="duel-row">
+      <div class="duel-rank">${['🥇','🥈','🥉'][i]}</div>
+      <div class="duel-info"><b>${o.bot?'🤖 ':''}${o.name.replace(/</g,'&lt;')}</b><br><span>${Math.round(o.acc*100)}% accuracy · ${(o.ms/1000).toFixed(1)}s / question</span></div>
+      <button class="btn duel-go" data-i="${i}">⚔️ Duel</button>
+    </div>`).join('');
+  el.querySelectorAll('.duel-go').forEach(b=>b.onclick=()=>startDuel(_duelUnit, list[+b.dataset.i]));
+}
+function startDuel(zone, opp){
+  const scene = window.__scene; if (!scene) return;
+  if (!(DUEL_RAW[zone]||[]).length) { showHint('No duel questions for this chapter yet.'); return; }
+  if (!isUnlocked(zone) && !(Session && Session.test)) { showHint('Open this chapter first, then come back to duel!'); return; }
+  Sound.click();
+  document.getElementById('duel-modal').classList.remove('show');
+  State.dialogueOpen = true;
+  if (scene.player) scene.player.safePos = null;
+  scene.activeNpc = null;
+  const duel = { opp, deck: duelBuildDeck(zone), i:0, me:0, them:0, over:false };
+  startBattle(zone, scene, null, 'Duel', null, true, null, duel);
+}
+function duelRoundCard(){
+  const d = Battle.duel;
+  renderBattleCard(d.deck[d.i++]);
+}
+function duelNext(){
+  const d = Battle.duel;
+  if (d.i >= DUEL_ROUNDS) {
+    if (d.me !== d.them || d.i > DUEL_ROUNDS) { endDuel(); return; }   // tie after 8 -> one sudden-death question
+  }
+  duelRoundCard();
+}
+function duelJudge(correct, chosenBtn, correctBtn, dt){
+  const d = Battle.duel, o = d.opp;
+  const oppOk = Math.random() < o.acc;
+  const oppT = Math.max(1500, o.ms * (0.75 + Math.random()*0.6));
+  const iWin = correct && (!oppOk || dt <= oppT);
+  const theyWin = oppOk && (!correct || oppT < dt);
+  if (chosenBtn) chosenBtn.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct && correctBtn) correctBtn.classList.add('correct');
+  correct ? Sound.correct(1) : Sound.wrong();
+  if (iWin) d.me++; else if (theyWin) d.them++;
+  const step = 100/DUEL_ROUNDS;
+  Battle.enemyHP = Math.max(0, 100 - d.me*step);
+  Battle.playerHP = Math.max(0, 100 - d.them*step);
+  const sec = s=>(s/1000).toFixed(1)+'s';
+  const line = `You: ${correct?'✅':'❌'} ${sec(dt)} · ${o.name}: ${oppOk?'✅':'❌'} ${sec(oppT)}`;
+  const verdict = iWin ? '💥 You score!' : (theyWin ? '😤 '+o.name+' scores!' : '🤝 No point.');
+  setTimeout(()=>{
+    if (iWin) { Sound.hit(1); battleFx('battle-player-sprite','lunge'); shakeEl('battle-enemy-sprite'); battleFx('battle-enemy-sprite','hit-flash'); }
+    else if (theyWin) { shakeEl('battle-player-sprite'); screenFlash(); }
+    updateBattleHP();
+    showBattleMessage(`${line}<br><b>${verdict}</b> &nbsp; (${d.me} – ${d.them})`, duelNext);
+  }, chosenBtn ? 600 : 150);
+}
+function endDuel(){
+  const d = Battle.duel, zone = Battle.zone, scene = Battle.scene, o = d.opp;
+  const win = d.me > d.them, draw = d.me === d.them;
+  Sound.music('field'); win ? (spawnStarBurst(), Sound.victory()) : Sound.defeat();
+  Stats.duel.played[zone] = (Stats.duel.played[zone]||0) + 1;
+  let reward = '';
+  if (win) {
+    Stats.duel.wins[zone] = (Stats.duel.wins[zone]||0) + 1;
+    const coins = 25 + (o.bot ? 0 : 15);
+    Wallet.coins += coins; saveWallet(); updateCoinHUD(); addScore(40);
+    reward = `🪙 +${coins} coins · ⭐ +40 pts · 🏅 Duel wins in this chapter: ${Stats.duel.wins[zone]}`;
+  } else { addScore(10); reward = '⭐ +10 pts for trying — new questions next time!'; }
+  saveStats();
+  const box = document.getElementById('battle-box');
+  box.innerHTML = `
+    <div class="battle-msg" style="font-weight:700;">${win?'🏆 You beat '+o.name+'!':(draw?'🤝 A draw with '+o.name+'!':'💫 '+o.name+' wins this time!')} (${d.me} – ${d.them})</div>
+    <div class="battle-msg" style="font-size:13px;">${reward}</div>
+    <div class="row-btns"><button class="btn secondary" id="duel-again">Rematch (new questions)</button><button class="btn" id="battle-close">Continue</button></div>`;
+  document.getElementById('duel-again').onclick = ()=>{ Battle.duel = null; startBattle(zone, scene, null, 'Duel', null, true, null, { opp:o, deck:duelBuildDeck(zone), i:0, me:0, them:0 }); };
+  document.getElementById('battle-close').onclick = ()=>{
+    Battle.duel = null;
+    document.getElementById('battle-screen').classList.remove('show');
+    closeDialogue(scene);
+  };
+}
+
+document.getElementById('duel-close-btn').addEventListener('click', ()=>{ Sound.click(); document.getElementById('duel-modal').classList.remove('show'); });
 
 /* =========================================================================
    VIRTUAL JOYSTICK + ACTION BUTTON
