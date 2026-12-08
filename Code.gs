@@ -3,6 +3,7 @@
  *
  * What it does
  *   GET  ?action=login&no=5&sid=40846  -> {ok:true, room:"4/1"} after checking the Roster tab
+ *   GET  ?action=board&unit=1          -> {ok:true, board:[{nick,acc,ms}...]} top 3 fastest accurate players (Challenger Hall)
  *   POST text/plain JSON {t:"progress",...} -> upserts one row per student in M4Q_Data
  *   The chapter tabs ("บท 1".."บท 8") and "M4Q สรุป" read M4Q_Data with formulas.
  *
@@ -66,7 +67,37 @@ function doGet(e) {
     cache.put(fk, String(fails + 1), LOCK_SECONDS);
     return out_({ ok: false, reason: 'bad' });
   }
+  if (p.action === 'board') return out_(board_(Number(p.unit)));
   return out_({ ok: true, service: 'm4eq' });
+}
+
+/**
+ * Challenger board for one chapter: up to 3 players with >= MIN_ANSWERS answers and >= MIN_ACC accuracy,
+ * fastest average answer time first. Only the nickname, accuracy and speed leave the sheet (no names, IDs or rooms).
+ */
+const MIN_ANSWERS = 8;
+const MIN_ACC = 0.7;
+function board_(unit) {
+  if (!(unit >= 1 && unit <= UNITS)) return { ok: false };
+  const cache = CacheService.getScriptCache(), ck = 'board_' + unit;
+  const hit = cache.get(ck);
+  if (hit) return JSON.parse(hit);
+  const sh = ss_().getSheetByName(DATA_TAB), last = sh.getLastRow();
+  const res = { ok: true, board: [] };
+  if (last >= 2) {
+    const rows = sh.getRange(2, 1, last - 1, 9 + UNITS * 4 + UNITS).getValues();
+    const okC = 9 + (unit - 1) * 4, avgC = 9 + UNITS * 4 + (unit - 1);
+    const list = [];
+    rows.forEach(function (r) {
+      const nick = String(r[3] || '').trim(), ok = Number(r[okC]) || 0, bad = Number(r[okC + 1]) || 0, avg = Number(r[avgC]) || 0;
+      if (Number(r[8]) === 1 || !nick || avg <= 0 || ok + bad < MIN_ANSWERS || ok / (ok + bad) < MIN_ACC) return;
+      list.push({ nick: nick.slice(0, 16), acc: Math.round(100 * ok / (ok + bad)), ms: Math.round(avg) });
+    });
+    list.sort(function (a, b) { return a.ms - b.ms; });
+    res.board = list.slice(0, 3);
+  }
+  cache.put(ck, JSON.stringify(res), 120);
+  return res;
 }
 
 function doPost(e) {
@@ -85,6 +116,10 @@ function doPost(e) {
   for (let i = 0; i < UNITS; i++) {
     const u = (p.u && p.u[i]) || [0, 0, 0, 0];
     row.push(num(u[0]), num(u[1]), num(u[2]), num(u[3]));
+  }
+  for (let i = 0; i < UNITS; i++) {                       // average answer time per chapter (ms) -> columns AP..AW
+    const u = (p.u && p.u[i]) || [];
+    row.push(num(u[4]));
   }
 
   const lock = LockService.getScriptLock();
