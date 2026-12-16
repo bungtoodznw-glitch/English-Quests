@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แนวข้อสอบกลางภาค ม.4</title>
+<meta name="claude:search" content="Exam review web app for Grade 10 (M.4) English midterm: topic summaries, vocabulary flashcards, and new practice questions with instant feedback. Thai-language study guide with a blue header and a scored quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#15171c,#eef0f4);--mute:light-dark(#5a606b,#a3a9b4);--line:light-dark(#e3e5ea,#262b35);--card:light-dark(#f6f7f9,#171b23);--main:light-dark(#2340c4,#1c2f8f);--main2:light-dark(#2340c4,#93a6ff);--acc:#ffb547;--ok:light-dark(#0b7a43,#4fd08c);--bad:light-dark(#c2272d,#ff7a7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Prompt,"IBM Plex Sans Thai",sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:44px 0}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:8px}
+.lead{color:var(--mute);margin:0 0 24px;max-width:70ch}
+html{scroll-padding-top:72px}.scroll{overflow-x:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--main);color:#fff;padding:40px 0 36px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center}
+.school{opacity:.85;font-size:15px}
+.hero h1{font-size:clamp(32px,5.4vw,52px);margin:8px 0 14px}
+.hero p{margin:0 0 18px;max-width:52ch;opacity:.92}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-size:15px}
+.bp{background:rgba(0,0,0,.18);border-radius:18px;padding:22px}
+.bp h3{font-size:18px;margin-bottom:14px}
+.row{margin-bottom:14px}.row:last-child{margin-bottom:0}
+.row .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.bar{height:14px;background:rgba(255,255,255,.15);border-radius:8px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:8px}
+.row small{opacity:.8;font-size:13.5px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero"><div class="wrap">
+ <div>
+  <div class="school">โรงเรียนราชินีบูรณะ · ภาคเรียนที่ 2 ปีการศึกษา 2569</div>
+  <h1>แนวข้อสอบกลางภาค ภาษาอังกฤษ ม.4</h1>
+  <p>สรุปเรื่องที่ต้องอ่าน คำศัพท์ที่ควรรู้ และข้อฝึกทำที่แต่งขึ้นใหม่ตามรูปแบบข้อสอบ ใช้ทบทวนก่อนวันสอบได้ทั้งบนมือถือและคอมพิวเตอร์</p>
+  <div class="chips" id="chips"></div>
+ </div>
+ <div class="bp"><h3>ข้อสอบแบ่งเป็น 4 ส่วน</h3><div id="bp"></div></div>
+</div></header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:6px;padding-block:8px;white-space:nowrap}
+.nav a{flex:none;text-decoration:none;color:var(--ink);padding:9px 14px;border-radius:99px;font-size:15px}
+.nav a:hover{background:var(--card)}
+.score{margin-left:auto;flex:none;background:var(--main);color:#fff;border-radius:99px;padding:9px 14px;font-size:15px}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav"><div class="wrap scroll">
+ <a href="#topics">เรื่องที่ต้องอ่าน</a><a href="#vocab">คำศัพท์</a><a href="#practice">ฝึกทำ</a><a href="#tips">เคล็ดลับวันสอบ</a>
+ <span class="score" id="score">ทำแล้ว 0 ข้อ</span>
+</div></nav>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--card);border-radius:18px;padding:22px}
+.card h3{font-size:20px;margin-bottom:4px}
+.card .tag{display:inline-block;color:var(--main2);font-weight:600;font-size:14px;margin-bottom:8px}
+.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:4px 0}
+.card table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.card td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+.card td:first-child{font-weight:600;width:42%}
+.ex{margin-top:10px;padding:10px 14px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+</style>
+<section id="topics"><div class="wrap">
+ <h2>เรื่องที่ต้องอ่านให้แม่น</h2>
+ <p class="lead">สรุปตามหัวข้อที่เรียนในครึ่งแรกของเทอม ตัวอย่างประโยคทั้งหมดแต่งขึ้นใหม่เพื่อการทบทวน</p>
+ <div class="grid" id="tp"></div>
+</div></section>
+
+<style>
+#vocab{background:var(--card)}
+.vtools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.vtools input{font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 220px}
+.vtools button,.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--main);color:#fff;min-height:44px}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.w{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;min-height:76px}
+.w b{display:block;font-size:17px}.w span{color:var(--mute);font-size:14px}
+.w em{display:block;font-style:normal;color:var(--main2);margin-top:2px}
+.hide .w em{visibility:hidden}.hide .w.on em{visibility:visible}
+</style>
+<section id="vocab"><div class="wrap">
+ <h2>คำศัพท์ในบทเรียน</h2>
+ <p class="lead">ข้อสอบจะเอาคำเหล่านี้ไปใส่ในบริบทใหม่ จำความหมายอย่างเดียวไม่พอ ต้องรู้ว่าคำไหนใช้กับสถานการณ์แบบไหน กด “ซ่อนความหมาย” แล้วแตะทีละคำเพื่อทดสอบตัวเอง</p>
+ <div class="vtools"><input id="vq" type="search" placeholder="ค้นหาคำ..." aria-label="ค้นหาคำศัพท์"><button id="vt">ซ่อนความหมาย</button></div>
+ <div class="vg" id="vg"></div>
+</div></section>
+
+<style>
+.grp{margin-top:34px}
+.grp h3{font-size:22px;margin-bottom:6px}
+.psg{background:var(--card);border-radius:16px;padding:20px 22px;margin:12px 0 6px;max-width:820px}
+.psg h4{margin:0 0 8px;font-family:Prompt,sans-serif;font-size:18px}
+.psg p{margin:0 0 10px}.psg p:last-child{margin:0}
+.q{border-bottom:1px solid var(--line);padding:20px 0;max-width:820px}
+.q .n{font-weight:600;color:var(--main2)}
+.q p{margin:0 0 10px;white-space:pre-line}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--main2)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg));font-weight:600}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.exp{display:none;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--card);font-size:15.5px}
+.exp b{color:var(--ok)}.exp b.x{color:var(--bad)}
+.done .exp{display:block}
+.res{margin-top:28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.res .big{font-family:Prompt,sans-serif;font-size:40px;color:var(--main2)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.note{color:var(--mute);font-size:14px}
+</style>
+<section id="practice"><div class="wrap">
+ <h2>ฝึกทำ 21 ข้อ</h2>
+ <p class="lead">รูปแบบเหมือนข้อสอบจริง แต่เป็นข้อที่แต่งใหม่ทั้งหมด กดเลือกคำตอบแล้วจะเห็นเฉลยพร้อมเหตุผลทันที</p>
+ <p class="note">ข้อฝึกในหน้านี้เป็นตัวอย่างสำหรับทบทวน ไม่ใช่ข้อสอบจริง</p>
+ <div id="qz"></div>
+ <div class="res"><span class="big" id="big">0/21</span><span id="msg" class="note">เริ่มทำได้เลย</span><button class="btn ghost" id="rs">ล้างคำตอบ ทำใหม่</button></div>
+</div></section>
+
+<style>
+#tips{background:var(--main);color:#fff}
+#tips .lead{color:#fff;opacity:.85}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.st{background:rgba(255,255,255,.1);border-radius:16px;padding:18px}
+.st b{display:block;font-family:Prompt,sans-serif;font-size:18px;margin-bottom:4px;color:var(--acc2,#fff)}
+footer{padding:22px 0;color:var(--mute);font-size:14px}
+</style>
+<section id="tips"><div class="wrap">
+ <h2>เคล็ดลับวันสอบ</h2>
+ <p class="lead">40 ข้อใน 40 นาที ต้องทำเร็วแต่ต้องอ่านให้ครบ</p>
+ <div class="steps" id="tips2"></div>
+</div></section>
+<footer><div class="wrap">แนวข้อสอบนี้สรุปเฉพาะขอบเขตเนื้อหา ข้อฝึกทุกข้อแต่งขึ้นใหม่และไม่ใช่ข้อสอบจริง</div></footer>
+
+<script>
+{
+const D={"id": "m4-mid2-2569", "meta": ["รหัสวิชา อ31102", "40 ข้อ", "เวลา 40 นาที", "คะแนนเต็ม 20"], "parts": [{"n": "คำศัพท์", "r": "ข้อ 1–10", "i": 10, "d": "เติมคำให้ตรงความหมายของประโยค"}, {"n": "บทสนทนา", "r": "ข้อ 11–18", "i": 8, "d": "เลือกประโยคที่เหมาะกับสถานการณ์ 2 บทสนทนา"}, {"n": "การอ่าน", "r": "ข้อ 19–30", "i": 12, "d": "บทความ 1 เรื่อง และบทสัมภาษณ์ 1 เรื่อง"}, {"n": "ไวยากรณ์", "r": "ข้อ 31–40", "i": 10, "d": "ประโยคความหมายเดียวกัน เรียงคำ และกริยาบอกการพูด"}], "topics": [{"tag": "ส่วนที่ 1 · คำศัพท์", "h": "อาชีพ งานซ่อมบ้าน และสิ่งแวดล้อม", "p": "ข้อสอบให้ประโยคมาหนึ่งประโยคแล้วให้เติมคำ อ่านคำใบ้รอบช่องว่างให้ครบก่อนตอบ", "l": ["อาชีพช่างและงานบริการ: ใครซ่อมอะไร (ท่อน้ำ ไฟฟ้า งานไม้ รถ)", "ปัญหาในบ้าน: รั่ว แตก เป็นรู พัง อันตราย", "คำคุณศัพท์บอกระดับ: เร่งด่วน ถาวร ชั่วคราว แม่นยำ", "สิ่งแวดล้อม: ลดมลพิษ รีไซเคิล การสูญพันธุ์ พืชผล หน้าที่"], "x": "Tip: ดูคำเชื่อมในประโยค เช่น <b>so<\/b>, <b>because<\/b> ถ้าข้างหลังบอกผลลัพธ์ คำในช่องว่างต้องเป็นเหตุของผลนั้น"}, {"tag": "ส่วนที่ 2 · บทสนทนา", "h": "โทรแจ้งซ่อม และชวนทำกิจกรรม", "l": ["แจ้งปัญหา: <i>My ... is broken / isn't working / is leaking.<\/i>", "ขอให้มาช่วย: <i>Could you send someone to ...?<\/i>", "ตอบรับคำชวน: <i>Sure, I'd love to. / Count me in!<\/i>", "ให้คำแนะนำ: <i>Please ... first. / You should ...<\/i>"], "x": "ประโยคที่ถูกต้องต้อง <b>ต่อเรื่องได้ทั้งข้างหน้าและข้างหลัง<\/b> ลองอ่านประโยคถัดจากช่องว่างเสมอ"}, {"tag": "ส่วนที่ 3 · การอ่าน", "h": "บทความเทคโนโลยี และบทสัมภาษณ์", "p": "คำถามที่เจอบ่อยมี 6 แบบ:", "t": [["Main idea", "เรื่องนี้พูดถึงอะไรเป็นหลัก ดูย่อหน้าแรกและย่อหน้าสุดท้าย"], ["Detail", "หาคำสำคัญในคำถาม แล้วไล่หาในบทอ่าน"], ["Vocabulary in context", "แทนคำตัวเลือกลงในประโยค ดูว่าความหมายยังเหมือนเดิมไหม"], ["NOT true", "ตัดข้อที่บทอ่านพูดถึงจริงออกทีละข้อ"], ["Who is ...?", "ดูบรรทัดที่แนะนำตัวผู้พูด"], ["ความหมายของคำพูด", "สำนวนพูด เช่น <i>I'm all ears.<\/i> = อยากฟังมาก"]]}, {"tag": "ส่วนที่ 4 · ไวยากรณ์", "h": "Passive voice", "t": [["Present", "is/am/are + V3 → <i>The room is cleaned every day.<\/i>"], ["Past", "was/were + V3 → <i>The car was washed yesterday.<\/i>"], ["Future", "will be + V3 → <i>The letter will be sent tomorrow.<\/i>"], ["บอกผู้กระทำ", "+ by ... → <i>The cake was made by my mom.<\/i>"]], "x": "ระวังตัวลวง: <i>was repair<\/i> (ไม่ใช่ V3), <i>is repaired yesterday<\/i> (tense ไม่ตรงกับเวลา)"}, {"tag": "ส่วนที่ 4 · ไวยากรณ์", "h": "too / enough / no longer", "t": [["too + adj + to V", "มากเกินไปจนทำไม่ได้ → <i>The bag is too heavy to lift.<\/i>"], ["adj + enough + to V", "มากพอที่จะทำได้ → <i>He is tall enough to reach it.<\/i>"], ["not + adj + enough", "ไม่พอ → <i>The room is not big enough.<\/i>"], ["no longer = not ... anymore", "<i>I no longer eat meat.<\/i> = <i>I don't eat meat anymore.<\/i>"]], "x": "จำตำแหน่ง: <b>enough วางหลังคำคุณศัพท์<\/b> (warm enough) ไม่ใช่ enough warm"}, {"tag": "ส่วนที่ 4 · ไวยากรณ์", "h": "กริยาบอกการพูด (reporting verbs)", "t": [["asked", "เป็นคำถาม → <i>\"Are you OK?\" she asked.<\/i>"], ["shouted", "ตะโกน ตกใจ เร่งด่วน มีเครื่องหมาย !"], ["whispered", "กระซิบ เพราะต้องเงียบ"], ["explained", "อธิบายข้อเท็จจริงหรือเหตุผล"], ["replied", "ตอบกลับคำถาม"]], "x": "ดู <b>เนื้อหาและเครื่องหมายวรรคตอน<\/b> ในเครื่องหมายคำพูด แล้วเลือกกริยาที่เข้ากับอารมณ์"}], "vocab": [["plumber", "n.", "ช่างประปา"], ["electrician", "n.", "ช่างไฟฟ้า"], ["carpenter", "n.", "ช่างไม้"], ["mechanic", "n.", "ช่างซ่อมเครื่องยนต์"], ["repair / fix", "v.", "ซ่อม"], ["leak", "v./n.", "รั่ว, รอยรั่ว"], ["hole", "n.", "รู"], ["ladder", "n.", "บันได (พาด)"], ["tool", "n.", "เครื่องมือ"], ["hire", "v.", "จ้าง"], ["qualified", "adj.", "มีคุณสมบัติ, มีวุฒิ"], ["urgent", "adj.", "เร่งด่วน"], ["permanent", "adj.", "ถาวร"], ["temporary", "adj.", "ชั่วคราว"], ["weak", "adj.", "อ่อนแอ, ไม่แข็งแรง"], ["reduce", "v.", "ลด"], ["recycle", "v.", "นำกลับมาใช้ใหม่"], ["pollution", "n.", "มลพิษ"], ["waste", "n.", "ขยะ, ของเสีย"], ["disappear", "v.", "หายไป, สูญพันธุ์"], ["protect / preserve", "v.", "ปกป้อง, อนุรักษ์"], ["crops", "n.", "พืชผล"], ["duty", "n.", "หน้าที่"], ["accurate", "adj.", "ถูกต้อง แม่นยำ"], ["appliance", "n.", "เครื่องใช้ไฟฟ้า"], ["adjust", "v.", "ปรับ"], ["efficient", "adj.", "มีประสิทธิภาพ"], ["energy", "n.", "พลังงาน"], ["climate change", "n.", "การเปลี่ยนแปลงสภาพภูมิอากาศ"], ["disaster", "n.", "ภัยพิบัติ"], ["survive", "v.", "อยู่รอด"], ["expert", "n.", "ผู้เชี่ยวชาญ"]], "quiz": [{"g": "ส่วนที่ 1 · คำศัพท์", "q": [{"q": "My car makes a strange noise every morning. I should take it to a ……………… .", "o": ["librarian", "farmer", "mechanic", "chef"], "a": 2, "e": "mechanic = ช่างซ่อมรถหรือเครื่องยนต์ ตรงกับปัญหารถมีเสียงแปลก"}, {"q": "The lights in the whole house went off. We need an ……………… to check the wires.", "o": ["electrician", "artist", "pilot", "carpenter"], "a": 0, "e": "คำใบ้คือ lights และ wires (สายไฟ) จึงต้องเป็น electrician ช่างไฟฟ้า"}, {"q": "This is only a ……………… repair. You will need a new window next month.", "o": ["natural", "global", "permanent", "temporary"], "a": 3, "e": "ซ่อมแค่ชั่วคราวเพราะเดือนหน้าต้องเปลี่ยนใหม่ → temporary (ตรงข้ามกับ permanent)"}, {"q": "Cutting down forests can ……………… the homes of many wild animals.", "o": ["preserve", "protect", "survive", "destroy"], "a": 3, "e": "การตัดป่าทำให้ที่อยู่สัตว์ถูกทำลาย → destroy ส่วน protect/preserve มีความหมายตรงข้าม"}, {"q": "Please separate glass and paper so they can be ……………… into new products.", "o": ["informed", "reduced", "recycled", "hired"], "a": 2, "e": "into new products = นำไปทำเป็นของใหม่ → recycled"}]}, {"g": "ส่วนที่ 2 · บทสนทนา", "d": "อ่านบทสนทนาแล้วเลือกประโยคที่เหมาะสมที่สุด", "psg": {"h": "Calling a repair shop", "b": ["<b>Staff:<\/b> Good afternoon, CoolAir Service. How can I help you?", "<b>Mew:<\/b> ……(6)……", "<b>Staff:<\/b> I see. When would you like a technician to come?", "<b>Mew:<\/b> ……(7)……", "<b>Staff:<\/b> No problem. ……(8)……", "<b>Mew:<\/b> Thank you so much!"]}, "q": [{"q": "(6)", "o": ["My air conditioner isn't working, and it's very hot in here.", "I bought a fan last week.", "My technician is very friendly.", "I'd like to sell my air conditioner."], "a": 0, "e": "ร้านถามว่าช่วยอะไรได้ และต่อมาถามเวลาให้ช่างมา ประโยคต้องเป็นการแจ้งปัญหาที่ต้องซ่อม"}, {"q": "(7)", "o": ["The weather is nice today.", "Is tomorrow morning possible?", "It was fixed yesterday.", "I don't need any help."], "a": 1, "e": "ตอบคำถาม When would you like ... ? ต้องบอกเวลาที่สะดวก"}, {"q": "(8)", "o": ["You will send a technician.", "A technician will be sent to your house at 9 a.m.", "A technician was sent last year.", "Your house will repair the technician."], "a": 1, "e": "Passive อนาคต will be + V3 และสิ่งที่ถูกส่งไปคือช่าง ข้อ b ความหมายถูกต้องและต่อกับคำขอบคุณได้"}, {"q": "Fern: We're planting trees at the park on Sunday. Do you want to join us?\nBank: ……………… What should I bring?", "o": ["No, trees are useless.", "The park was closed by trees.", "Sure, count me in!", "I no longer have any friends."], "a": 2, "e": "ประโยคถัดไปถามว่าควรเอาอะไรไป แปลว่าตอบรับคำชวน → Sure, count me in!"}]}, {"g": "ส่วนที่ 3 · การอ่าน", "d": "บทความฝึกอ่าน แต่งขึ้นใหม่", "psg": {"h": "A School That Runs on Sunshine", "b": ["Last year, a small school in Chiang Rai put solar panels on its roof. Before that, the school paid a lot of money for electricity every month, and the old fans in the classrooms often broke down.", "Now the solar panels produce most of the energy the school needs. On sunny days, the extra electricity is stored in batteries, so the lights can stay on in the evening. The students also learn how the system works in their science class.", "The school still uses some electricity from the city when it rains for many days. However, its electricity bill has dropped by about 60 percent. The money it saves is used to buy new books and computers."]}, "q": [{"q": "What is the passage mainly about?", "o": ["How a school uses solar energy and saves money", "The weather in Chiang Rai", "Why fans often break down", "How to build a new school"], "a": 0, "e": "ทุกย่อหน้าพูดถึงแผงโซลาร์ของโรงเรียนและเงินที่ประหยัดได้ ข้ออื่นเป็นเพียงรายละเอียดย่อย"}, {"q": "What happens to the extra electricity on sunny days?", "o": ["It is thrown away.", "It is sold to the city.", "It is stored in batteries.", "It is used to cook lunch."], "a": 2, "e": "ย่อหน้า 2: the extra electricity is stored in batteries"}, {"q": "The word “dropped” in paragraph 3 is closest in meaning to ……………… .", "o": ["broken", "fallen", "paid", "increased"], "a": 1, "e": "ค่าไฟลดลง 60% → dropped = ลดลง (fallen) ตรงข้ามกับ increased"}, {"q": "Which statement is NOT true?", "o": ["The school never uses electricity from the city.", "Students learn about the system in science class.", "The saved money buys books and computers.", "The school saves money on electricity."], "a": 0, "e": "บทอ่านบอกว่ายังใช้ไฟจากเมืองเมื่อฝนตกหลายวัน ข้อ a จึงไม่จริง"}, {"q": "Reporter: I have one more question about your project.\nTeacher: Go ahead. I'm all ears.\nWhat does the teacher mean?", "o": ["She cannot hear well.", "She wants to stop talking.", "Her ears hurt.", "She is ready to listen."], "a": 3, "e": "I'm all ears = พร้อมฟังเต็มที่ เป็นสำนวน ไม่ได้หมายถึงหูจริง ๆ"}]}, {"g": "ส่วนที่ 4 · ไวยากรณ์", "q": [{"q": "Choose the sentence that has the SAME meaning.\n“Someone painted the classroom last week.”", "o": ["The classroom was painted last week.", "The classroom painted last week.", "The classroom is painted last week.", "The classroom was paint last week."], "a": 0, "e": "อดีต → was + V3 (painted) ข้อ d ใช้ V1 ข้อ c tense ไม่ตรงกับ last week"}, {"q": "Choose the sentence that has the SAME meaning.\n“The soup is so hot that I can't eat it.”", "o": ["The soup is too cold for me to eat.", "The soup is hot enough for me to eat.", "The soup is enough hot to eat.", "The soup is too hot for me to eat."], "a": 3, "e": "so ... that ... can't = too ... to ร้อนเกินกว่าจะกินได้"}, {"q": "Choose the sentence that has the SAME meaning.\n“My brother doesn't play online games anymore.”", "o": ["My brother no longer plays online games.", "My brother still plays online games.", "My brother plays no games longer.", "My brother will play online games."], "a": 0, "e": "not ... anymore = no longer และกริยาหลัง no longer ยังผันตามประธาน (plays)"}, {"q": "Choose the correct order: warm / is / enough / the jacket / not", "o": ["The jacket not is warm enough.", "The jacket is not warm enough.", "The jacket is not enough warm.", "Not enough the jacket is warm."], "a": 1, "e": "is not + adj + enough → not warm enough"}, {"q": "Choose the correct order: will / the package / delivered / be / tomorrow", "o": ["The package will delivered be tomorrow.", "The package be will delivered tomorrow.", "Tomorrow will the package be delivered.", "The package will be delivered tomorrow."], "a": 3, "e": "Passive อนาคต: S + will be + V3"}, {"q": "“Shh… the baby is sleeping,” Grandma ……………… .", "o": ["shouted", "asked", "explained", "whispered"], "a": 3, "e": "Shh และเด็กกำลังหลับ ต้องพูดเบา ๆ → whispered"}, {"q": "“What time does the bus leave?” the tourist ……………… .", "o": ["whispered", "shouted", "asked", "replied"], "a": 2, "e": "เป็นประโยคคำถาม (มี ?) → asked"}]}], "tips": [["อ่านคำสั่งก่อน", "แต่ละตอนสั่งไม่เหมือนกัน เช่น ‘SAME meaning’ หรือ ‘NOT true’ พลาดคำสั่งเดียวเสียหลายข้อ"], ["บทสนทนา อ่านทั้งบทก่อน", "อ่านจนจบบทก่อนเลือก ประโยคหลังช่องว่างคือคำใบ้ที่ดีที่สุด"], ["บทอ่าน อ่านคำถามก่อน", "รู้ว่าต้องหาอะไรแล้วค่อยอ่านเนื้อเรื่อง ช่วยประหยัดเวลา"], ["คุมเวลา", "40 ข้อใน 40 นาที เฉลี่ยข้อละ 1 นาที ข้อไหนยากให้ข้ามไปก่อนแล้วค่อยกลับมาทำ"]]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#chips').innerHTML=D.meta.map(m=>`<span class="chip">${m}</span>`).join('');
+$('#bp').innerHTML=D.parts.map(p=>`<div class="row"><div class="t"><b>${p.n}</b><span>${p.r} · ${p.i} ข้อ</span></div><div class="bar"><i style="width:${p.i/40*100*2.2}%"></i></div><small>${p.d}</small></div>`).join('');
+$('#tp').innerHTML=D.topics.map(t=>`<div class="card"><span class="tag">${t.tag}</span><h3>${t.h}</h3>${t.p?`<div>${t.p}</div>`:''}${t.l?`<ul>${t.l.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${t.t?`<table>${t.t.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`:''}${t.x?`<div class="ex">${t.x}</div>`:''}</div>`).join('');
+const vg=$('#vg');
+function drawV(){const k=$('#vq').value.trim().toLowerCase();vg.innerHTML=D.vocab.filter(v=>!k||v[0].toLowerCase().includes(k)||v[2].includes(k)).map(v=>`<button class="w"><b>${esc(v[0])}</b><span>${esc(v[1])}</span><em>${esc(v[2])}</em></button>`).join('')}
+drawV();$('#vq').addEventListener('input',drawV);
+vg.addEventListener('click',e=>{const w=e.target.closest('.w');if(w)w.classList.toggle('on')});
+$('#vt').addEventListener('click',e=>{const h=vg.classList.toggle('hide');e.target.textContent=h?'แสดงความหมาย':'ซ่อนความหมาย';vg.querySelectorAll('.w').forEach(w=>w.classList.remove('on'))});
+const KEY='guide-'+D.id;let ans={};try{ans=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+let n=0;const L='abcd';
+$('#qz').innerHTML=D.quiz.map(g=>`<div class="grp"><h3>${g.g}</h3>${g.d?`<p class="note">${g.d}</p>`:''}${g.psg?`<div class="psg"><h4>${g.psg.h}</h4>${g.psg.b.map(x=>`<p>${x}</p>`).join('')}</div>`:''}${g.q.map(q=>{const i=n++;return `<div class="q" data-i="${i}" data-a="${q.a}"><p><span class="n">${i+1}.</span> ${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${L[j]}. ${o}</button>`).join('')}</div><div class="exp"><b></b> ${q.e}</div></div>`}).join('')}</div>`).join('');
+const qs=[...document.querySelectorAll('.q')];
+function mark(q,j){const a=+q.dataset.a;q.classList.add('done');q.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===a)b.classList.add('ok');else if(k===j)b.classList.add('bad')});const b=q.querySelector('.exp b');b.textContent=j===a?'ถูกต้อง':'ยังไม่ถูก คำตอบคือ '+L[a];b.className=j===a?'':'x'}
+function tally(){const k=Object.keys(ans);const c=k.filter(i=>ans[i]===+qs[i].dataset.a).length;$('#score').textContent=`ทำแล้ว ${k.length} ข้อ · ถูก ${c}`;$('#big').textContent=`${c}/${qs.length}`;$('#msg').textContent=k.length<qs.length?`เหลืออีก ${qs.length-k.length} ข้อ`:(c>=qs.length*0.8?'พร้อมสอบแล้ว ทบทวนข้อที่พลาดอีกนิด':c>=qs.length*0.5?'ใช้ได้ กลับไปอ่านหัวข้อที่ยังพลาดอีกรอบ':'อ่านส่วน “เรื่องที่ต้องอ่าน” อีกรอบ แล้วลองทำใหม่')}
+Object.entries(ans).forEach(([i,j])=>qs[i]&&mark(qs[i],j));tally();
+$('#qz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=b.closest('.q');const j=+b.dataset.j;ans[q.dataset.i]=j;mark(q,j);try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}tally()});
+$('#rs').addEventListener('click',()=>{ans={};try{localStorage.removeItem(KEY)}catch(e){}qs.forEach(q=>{q.classList.remove('done');q.querySelectorAll('.opt').forEach(b=>{b.disabled=false;b.classList.remove('ok','bad')})});tally();$('#practice').scrollIntoView()});
+$('#tips2').innerHTML=D.tips.map(t=>`<div class="st"><b>${t[0]}</b>${t[1]}</div>`).join('');
+}
+</script>
+</body>
+</html>

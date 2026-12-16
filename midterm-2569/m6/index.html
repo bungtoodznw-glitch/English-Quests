@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แนวข้อสอบกลางภาค ม.6</title>
+<meta name="claude:search" content="Exam review web app for Grade 12 (M.6) English midterm: culture and art themes, idioms, connectors, passive reporting structures, and new practice questions with instant feedback. Thai-language study guide with a teal header and a scored quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#15171c,#eef0f4);--mute:light-dark(#5a606b,#a3a9b4);--line:light-dark(#e3e5ea,#262b35);--card:light-dark(#f6f7f9,#171b23);--main:light-dark(#0e5a61,#0b4248);--main2:light-dark(#0e6a72,#6fd3db);--acc:#ff8a3d;--ok:light-dark(#0b7a43,#4fd08c);--bad:light-dark(#c2272d,#ff7a7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Prompt,"IBM Plex Sans Thai",sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:44px 0}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:8px}
+.lead{color:var(--mute);margin:0 0 24px;max-width:70ch}
+html{scroll-padding-top:72px}.scroll{overflow-x:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--main);color:#fff;padding:40px 0 36px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center}
+.school{opacity:.85;font-size:15px}
+.hero h1{font-size:clamp(32px,5.4vw,52px);margin:8px 0 14px}
+.hero p{margin:0 0 18px;max-width:52ch;opacity:.92}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-size:15px}
+.bp{background:rgba(0,0,0,.18);border-radius:18px;padding:22px}
+.bp h3{font-size:18px;margin-bottom:14px}
+.row{margin-bottom:14px}.row:last-child{margin-bottom:0}
+.row .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.bar{height:14px;background:rgba(255,255,255,.15);border-radius:8px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:8px}
+.row small{opacity:.8;font-size:13.5px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero"><div class="wrap">
+ <div>
+  <div class="school">โรงเรียนราชินีบูรณะ · ภาคเรียนที่ 2 ปีการศึกษา 2569</div>
+  <h1>แนวข้อสอบกลางภาค ภาษาอังกฤษ ม.6</h1>
+  <p>สรุปเรื่องที่ต้องอ่าน คำศัพท์ สำนวน และข้อฝึกทำที่แต่งขึ้นใหม่ตามรูปแบบข้อสอบ เน้นเรื่องวัฒนธรรม ศิลปะ และการวิจารณ์เชิงสร้างสรรค์</p>
+  <div class="chips" id="chips"></div>
+ </div>
+ <div class="bp"><h3>ข้อสอบแบ่งเป็น 4 ส่วน</h3><div id="bp"></div></div>
+</div></header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:6px;padding-block:8px;white-space:nowrap}
+.nav a{flex:none;text-decoration:none;color:var(--ink);padding:9px 14px;border-radius:99px;font-size:15px}
+.nav a:hover{background:var(--card)}
+.score{margin-left:auto;flex:none;background:var(--main);color:#fff;border-radius:99px;padding:9px 14px;font-size:15px}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav"><div class="wrap scroll">
+ <a href="#topics">เรื่องที่ต้องอ่าน</a><a href="#vocab">คำศัพท์</a><a href="#practice">ฝึกทำ</a><a href="#tips">เคล็ดลับวันสอบ</a>
+ <span class="score" id="score">ทำแล้ว 0 ข้อ</span>
+</div></nav>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--card);border-radius:18px;padding:22px}
+.card h3{font-size:20px;margin-bottom:4px}
+.card .tag{display:inline-block;color:var(--main2);font-weight:600;font-size:14px;margin-bottom:8px}
+.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:4px 0}
+.card table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.card td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+.card td:first-child{font-weight:600;width:42%}
+.ex{margin-top:10px;padding:10px 14px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+</style>
+<section id="topics"><div class="wrap">
+ <h2>เรื่องที่ต้องอ่านให้แม่น</h2>
+ <p class="lead">สรุปตามหัวข้อที่เรียนในครึ่งแรกของเทอม ตัวอย่างประโยคทั้งหมดแต่งขึ้นใหม่เพื่อการทบทวน</p>
+ <div class="grid" id="tp"></div>
+</div></section>
+
+<style>
+#vocab{background:var(--card)}
+.vtools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.vtools input{font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 220px}
+.vtools button,.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--main);color:#fff;min-height:44px}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.w{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;min-height:76px}
+.w b{display:block;font-size:17px}.w span{color:var(--mute);font-size:14px}
+.w em{display:block;font-style:normal;color:var(--main2);margin-top:2px}
+.hide .w em{visibility:hidden}.hide .w.on em{visibility:visible}
+</style>
+<section id="vocab"><div class="wrap">
+ <h2>คำศัพท์ในบทเรียน</h2>
+ <p class="lead">ข้อสอบจะเอาคำเหล่านี้ไปใส่ในบริบทใหม่ จำความหมายอย่างเดียวไม่พอ ต้องรู้ว่าคำไหนใช้กับสถานการณ์แบบไหน กด “ซ่อนความหมาย” แล้วแตะทีละคำเพื่อทดสอบตัวเอง</p>
+ <div class="vtools"><input id="vq" type="search" placeholder="ค้นหาคำ..." aria-label="ค้นหาคำศัพท์"><button id="vt">ซ่อนความหมาย</button></div>
+ <div class="vg" id="vg"></div>
+</div></section>
+
+<style>
+.grp{margin-top:34px}
+.grp h3{font-size:22px;margin-bottom:6px}
+.psg{background:var(--card);border-radius:16px;padding:20px 22px;margin:12px 0 6px;max-width:820px}
+.psg h4{margin:0 0 8px;font-family:Prompt,sans-serif;font-size:18px}
+.psg p{margin:0 0 10px}.psg p:last-child{margin:0}
+.q{border-bottom:1px solid var(--line);padding:20px 0;max-width:820px}
+.q .n{font-weight:600;color:var(--main2)}
+.q p{margin:0 0 10px;white-space:pre-line}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--main2)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg));font-weight:600}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.exp{display:none;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--card);font-size:15.5px}
+.exp b{color:var(--ok)}.exp b.x{color:var(--bad)}
+.done .exp{display:block}
+.res{margin-top:28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.res .big{font-family:Prompt,sans-serif;font-size:40px;color:var(--main2)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.note{color:var(--mute);font-size:14px}
+</style>
+<section id="practice"><div class="wrap">
+ <h2>ฝึกทำ 19 ข้อ</h2>
+ <p class="lead">รูปแบบเหมือนข้อสอบจริง แต่เป็นข้อที่แต่งใหม่ทั้งหมด กดเลือกคำตอบแล้วจะเห็นเฉลยพร้อมเหตุผลทันที</p>
+ <p class="note">ข้อฝึกในหน้านี้เป็นตัวอย่างสำหรับทบทวน ไม่ใช่ข้อสอบจริง</p>
+ <div id="qz"></div>
+ <div class="res"><span class="big" id="big">0/19</span><span id="msg" class="note">เริ่มทำได้เลย</span><button class="btn ghost" id="rs">ล้างคำตอบ ทำใหม่</button></div>
+</div></section>
+
+<style>
+#tips{background:var(--main);color:#fff}
+#tips .lead{color:#fff;opacity:.85}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.st{background:rgba(255,255,255,.1);border-radius:16px;padding:18px}
+.st b{display:block;font-family:Prompt,sans-serif;font-size:18px;margin-bottom:4px;color:var(--acc2,#fff)}
+footer{padding:22px 0;color:var(--mute);font-size:14px}
+</style>
+<section id="tips"><div class="wrap">
+ <h2>เคล็ดลับวันสอบ</h2>
+ <p class="lead">40 ข้อใน 50 นาที เหลือเวลาให้ส่วนอ่านมากกว่าส่วนอื่น</p>
+ <div class="steps" id="tips2"></div>
+</div></section>
+<footer><div class="wrap">แนวข้อสอบนี้สรุปเฉพาะขอบเขตเนื้อหา ข้อฝึกทุกข้อแต่งขึ้นใหม่และไม่ใช่ข้อสอบจริง</div></footer>
+
+<script>
+{
+const D={"id": "m6-mid2-2569", "meta": ["รหัสวิชา อ33102", "40 ข้อ", "เวลา 50 นาที", "คะแนนเต็ม 20"], "parts": [{"n": "Conversation", "r": "ข้อ 1–10", "i": 10, "d": "เติมบทสนทนา และเลือกคำวิจารณ์เชิงสร้างสรรค์"}, {"n": "Vocabulary", "r": "ข้อ 11–20", "i": 10, "d": "เติมคำ ใช้สำนวน และหาคำที่ความหมายเหมือนกัน"}, {"n": "Writing & structure", "r": "ข้อ 21–30", "i": 10, "d": "คำเชื่อม passive ที่ใช้รายงาน และหาจุดผิด"}, {"n": "Reading", "r": "ข้อ 31–40", "i": 10, "d": "บทอ่านหลายเรื่อง เน้นคำอ้างอิงและการอนุมาน"}], "topics": [{"tag": "Conversation", "h": "ความต่างทางวัฒนธรรม", "p": "บทสนทนาจะเป็นเรื่องการไปต่างประเทศ ธรรมเนียมท้องถิ่น และการปรับตัว คำตอบที่ถูกมักจะ:", "l": ["<b>เคารพ<\/b> ธรรมเนียมของอีกฝ่าย ไม่ตัดสินว่าแปลก", "<b>ให้กำลังใจ<\/b> เมื่ออีกฝ่ายรู้สึกไม่คุ้นเคย", "<b>เปิดใจ<\/b> ถามอย่างสุภาพแทนการวิจารณ์", "ตัดตัวเลือกที่ใช้คำเด็ดขาด เช่น <i>never, always, all, must<\/i> ออกก่อน"], "x": "ดูคำเชื่อมที่ขึ้นต้นตัวเลือก (<i>In other words, However, So<\/i>) ว่าต่อกับประโยคก่อนหน้าได้ไหม"}, {"tag": "Conversation", "h": "Constructive criticism", "p": "คำวิจารณ์เชิงสร้างสรรค์ = <b>ชมก่อน + เสนอวิธีแก้อย่างสุภาพ<\/b>", "t": [["ชมจุดดี", "<i>It has a nice concept. / The idea is creative.<\/i>"], ["เสนอแนะ", "<i>Perhaps you could ... / You might ... / It might be better if ...<\/i>"], ["หลีกเลี่ยง", "<i>terrible, boring, I hate, You are not good at ...<\/i>"]], "x": "<i>The colors are lovely. Perhaps you could make the title bigger so people notice it.<\/i>"}, {"tag": "Vocabulary", "h": "สำนวนเรื่องวัฒนธรรม", "t": [["When in Rome, do as the Romans do.", "เข้าเมืองตาหลิ่วต้องหลิ่วตาตาม ทำตามธรรมเนียมท้องถิ่น"], ["like a fish out of water", "รู้สึกไม่เข้าพวก ไม่คุ้นกับที่ใหม่"], ["lost in translation", "ความหมายหายไปเมื่อแปลหรือข้ามวัฒนธรรม"], ["culture shock", "อาการตกใจหรือสับสนเมื่อเจอวัฒนธรรมใหม่"], ["break the ice", "ทำลายความเงียบหรือความเกร็งในครั้งแรกที่เจอกัน"]], "x": "ข้อสอบแบบ ‘เลือกประโยคที่ใช้สำนวนถูก’ ให้ดูว่า <b>สถานการณ์ในประโยคตรงกับความหมายสำนวน<\/b> ไม่ใช่แค่มีคำที่เกี่ยวข้อง"}, {"tag": "Writing & structure", "h": "คำเชื่อม (connectors)", "t": [["although / even though", "+ ประโยค (S+V) วางต้นหรือกลางประโยค ห้ามมี but ตาม"], ["despite / in spite of", "+ คำนาม หรือ V-ing (ไม่มี despite of)"], ["but", "เชื่อมสองประโยคด้วย comma ตรงกลาง"], ["However, / On the other hand,", "ขึ้นประโยคใหม่ ขัดแย้งกับประโยคก่อน"], ["Furthermore, / Moreover, / In addition,", "เพิ่มข้อมูลไปทางเดียวกัน"], ["In other words, / That is to say, / To put it simply,", "พูดซ้ำแบบเข้าใจง่ายขึ้น"]]}, {"tag": "Writing & structure", "h": "Passive ที่ใช้รายงานความเชื่อ", "t": [["It + is said/believed/expected + that + S + V", "<i>It is said that the market opens at 5 a.m.<\/i>"], ["S + is said/believed + to + V1", "เหตุการณ์ปัจจุบัน → <i>He is believed to live abroad.<\/i>"], ["S + is said/believed + to have + V3", "เหตุการณ์ที่เกิดก่อน → <i>The bridge is said to have been built in 1890.<\/i>"]], "x": "เลือก <b>to + V1<\/b> เมื่อเป็นเรื่องปัจจุบัน และ <b>to have + V3<\/b> เมื่อเหตุการณ์เกิดขึ้นก่อนแล้ว"}, {"tag": "Writing & structure", "h": "จุดผิดที่ออกบ่อย", "l": ["<b>Subject–verb agreement<\/b>: ประธานเอกพจน์ใช้ is/was/V-s ประธานพหูพจน์ใช้ are/were", "<b>despite of<\/b> ผิด ต้องเป็น despite หรือ in spite of", "<b>although ... but<\/b> ห้ามใช้คู่กัน", "<b>suggest<\/b> + V-ing หรือ suggest (that) S + V1 (ไม่ใช่ suggest sb to V)", "<b>each / every / one of the + N<\/b> ใช้กริยาเอกพจน์"], "x": "หาประธานจริงของกริยาก่อน ข้ามวลีที่คั่นกลาง เช่น <i>The colors <u>of the painting<\/u> <b>are<\/b> bright.<\/i>"}, {"tag": "Reading", "h": "ประเภทคำถามในบทอ่าน", "t": [["Reference", "They / She / It หมายถึงใคร ดูคำนามที่อยู่ก่อนหน้าที่สุดซึ่งเพศและจำนวนตรงกัน"], ["Vocabulary in context", "คำตัวหนาหมายถึงอะไร ดูประโยครอบ ๆ แทนที่จะเดา"], ["Detail / Why", "หาประโยคในบทที่ตอบตรงคำถาม"], ["Inference", "ข้อสรุปที่ ‘ไม่ได้เขียนตรง ๆ แต่สรุปได้’ ตัดข้อที่ใช้ always, all, completely"], ["Main idea / Attitude", "ใจความรวมของทั้งเรื่อง หรือความคิดของผู้เขียนหรือตัวละคร"]]}], "vocab": [["custom", "n.", "ธรรมเนียม"], ["tradition", "n.", "ประเพณี"], ["identity", "n.", "อัตลักษณ์, ตัวตน"], ["diverse", "adj.", "หลากหลาย"], ["reserved", "adj.", "สงวนท่าที, เงียบขรึม"], ["outgoing", "adj.", "เข้ากับคนง่าย"], ["straightforward", "adj.", "ตรงไปตรงมา, เข้าใจง่าย"], ["confusion", "n.", "ความสับสน"], ["misunderstanding", "n.", "ความเข้าใจผิด"], ["open-minded", "adj.", "เปิดใจกว้าง"], ["gesture", "n.", "ท่าทาง"], ["etiquette", "n.", "มารยาท"], ["overwhelmed", "adj.", "รู้สึกรับมือไม่ไหว"], ["constructive", "adj.", "เชิงสร้างสรรค์"], ["criticize", "v.", "วิจารณ์, ติ"], ["harsh", "adj.", "รุนแรง, ห้วน, ไม่ถนอมน้ำใจ"], ["striking", "adj.", "โดดเด่น สะดุดตา"], ["bizarre", "adj.", "แปลกประหลาด"], ["controversial", "adj.", "เป็นที่ถกเถียง"], ["contemporary", "adj.", "ร่วมสมัย"], ["abstract", "adj.", "นามธรรม (ศิลปะ)"], ["portrait", "n.", "ภาพเหมือนบุคคล"], ["visual", "adj.", "เกี่ยวกับการมองเห็น"], ["rhythm", "n.", "จังหวะ"], ["tone", "n.", "น้ำเสียง, โทน"], ["express", "v.", "แสดงออก"], ["appreciate", "v.", "ชื่นชม, เห็นคุณค่า"], ["compromise", "v.", "ยอมลดหลักการเพื่อประโยชน์"], ["inspire", "v.", "สร้างแรงบันดาลใจ"], ["originate", "v.", "มีต้นกำเนิด"], ["exhibition", "n.", "นิทรรศการ"], ["credit", "n.", "การยกย่อง, เครดิต"]], "quiz": [{"g": "Conversation", "q": [{"q": "Nam: I've just moved to Chiang Mai for university, and everything feels so new. I don't even understand the local dialect.\nYou: ……………… ", "o": ["Everyone in Chiang Mai speaks exactly like you.", "That's normal at first. Why not join a club to meet local students?", "You should go back home right away.", "You must stop learning about other cultures."], "a": 1, "e": "ข้อ b ให้กำลังใจและเสนอทางออก ข้ออื่นใช้คำเด็ดขาดหรือไม่สุภาพ"}, {"q": "Kate: In Korea, people often use both hands when they give something to an older person.\nYou: ……………… ", "o": ["However, they never respect older people.", "So, they should use only one hand.", "Furthermore, Korea has no traditions.", "In other words, it's a way to show respect."], "a": 3, "e": "In other words ใช้สรุปความหมายเดิมให้ชัดขึ้น การใช้สองมือคือการแสดงความเคารพ"}, {"q": "Your friend made a short film. The story is touching, but it is too long. What is the best constructive criticism?", "o": ["The story is really touching. Perhaps you could cut a few scenes to keep the pace.", "Your film is boring. Nobody will watch it.", "I don't like films. Please make something else.", "Your film is too long, and the story is terrible."], "a": 0, "e": "ชมก่อน (touching) แล้วเสนอแนะอย่างสุภาพ (Perhaps you could ...)"}, {"q": "Your classmate's poster has a great idea, but the text is too small to read. What would be the best comment?", "o": ["The text is small, so the idea is useless.", "I can't read anything. You are bad at design.", "The idea is great! You might make the text bigger so people can read it from far away.", "Your poster is bizarre. Start again."], "a": 2, "e": "รูปแบบ ชม + You might ... + เหตุผล คือคำวิจารณ์เชิงสร้างสรรค์"}]}, {"g": "Vocabulary", "q": [{"q": "The new sculpture in the park is ……………… ; some people love it, while others want it removed.", "o": ["controversial", "straightforward", "reserved", "accurate"], "a": 0, "e": "คนเห็นต่างกันสองฝ่าย = เป็นที่ถกเถียง → controversial"}, {"q": "Choose the word that can replace the underlined word.\nThe singer wore a <u>bizarre<\/u> costume made of plastic spoons.", "o": ["normal", "simple", "cheap", "strange"], "a": 3, "e": "bizarre = แปลกประหลาด ใกล้เคียง strange ที่สุด"}, {"q": "Choose the sentence that correctly uses the idiom “break the ice”.", "o": ["She broke the ice by leaving the party early.", "The teacher started with a funny game to break the ice on the first day.", "They broke the ice and stopped talking to each other.", "He broke the ice in his glass because the drink was too cold."], "a": 1, "e": "break the ice = ทำให้บรรยากาศครั้งแรกไม่เกร็ง เกมสนุกวันแรกตรงความหมายที่สุด ข้อ d ใช้ตามตัวอักษร"}, {"q": "When Ploy first arrived in Finland, the long dark winter and quiet people gave her ……………… .", "o": ["a rhythm", "culture shock", "constructive feedback", "a portrait"], "a": 1, "e": "รู้สึกตกใจหรือไม่คุ้นกับสภาพสังคมใหม่ → culture shock"}, {"q": "Choose the word that can replace the underlined word.\nHis <u>harsh<\/u> comment made the young artist cry.", "o": ["gentle", "helpful", "unkind", "kind"], "a": 2, "e": "harsh comment = คำพูดแรงและทำร้ายจิตใจ จึงใกล้ unkind"}]}, {"g": "Writing & structure", "q": [{"q": "……………… the heavy rain, the festival parade continued.", "o": ["However", "Although", "Despite", "Despite of"], "a": 2, "e": "ตามด้วยคำนาม (the heavy rain) → Despite ส่วน despite of ไม่มีในภาษาอังกฤษ"}, {"q": "The movie was nearly three hours long. ……………… , it was never boring.", "o": ["Because", "Furthermore", "In other words", "However"], "a": 3, "e": "ขัดแย้งกัน (ยาว แต่ไม่น่าเบื่อ) และขึ้นต้นประโยคใหม่ → However"}, {"q": "Choose the sentence that has the SAME meaning.\n“People believe that the temple was built 700 years ago.”", "o": ["The temple is believed building 700 years ago.", "The temple believes to be built 700 years ago.", "The temple is believed to have been built 700 years ago.", "It believed that the temple built 700 years ago."], "a": 2, "e": "เหตุการณ์สร้างวัดเกิดในอดีต จึงใช้ S + is believed + to have been + V3"}, {"q": "Choose the sentence that has the SAME meaning.\n“People say that the night market opens at 5 p.m.”", "o": ["The night market says to open at 5 p.m.", "It is saying that the night market open at 5 p.m.", "It says the night market opens at 5 p.m.", "The night market is said to open at 5 p.m."], "a": 3, "e": "เรื่องปัจจุบัน ใช้ S + is said + to + V1 ข้อ c และ a ใช้ active ทำให้ความหมายผิด"}, {"q": "Choose the underlined part which is NOT grammatically correct.\n(a) <u>Each<\/u> of the students (b) <u>have<\/u> a (c) <u>different<\/u> idea (d) <u>about<\/u> the project.", "o": ["have", "different", "about", "Each"], "a": 0, "e": "Each of the + N ใช้กริยาเอกพจน์ ต้องเป็น has"}, {"q": "Choose the underlined part which is NOT grammatically correct.\n(a) <u>Although<\/u> she was tired, (b) <u>but<\/u> she (c) <u>finished<\/u> the painting (d) <u>on<\/u> time.", "o": ["but", "Although", "finished", "on"], "a": 0, "e": "although กับ but ห้ามใช้คู่กันในประโยคเดียว ต้องตัด but ออก"}]}, {"g": "Reading", "d": "บทอ่านฝึก แต่งขึ้นใหม่", "psg": {"h": "The Clock That Went Wrong", "b": ["When Ton went to study in Taiwan, he wanted to thank his host family for their kindness. He chose a beautiful clock as a gift because he thought it was useful and elegant.", "When the family opened the box, the room went quiet. The grandmother smiled politely, but her son looked uncomfortable. Later, Ton's classmate Mei explained that in Chinese culture, giving a clock can be a sign of bad luck because the phrase sounds like words about the end of life.", "Ton felt terrible. Mei told him not to blame himself, since he had not known the custom. <b>She<\/b> suggested that he apologize and explain his good intention. The family accepted his apology warmly, and the grandmother even laughed about it.", "From that day, Ton always checks local customs before giving a gift. He believes that small mistakes can teach big lessons about respect."]}, "q": [{"q": "What does the word “She” in paragraph 3 refer to?", "o": ["Ton's mother", "The host family's daughter", "Mei", "The grandmother"], "a": 2, "e": "ประโยคก่อนหน้าพูดถึง Mei ที่บอก Ton ว่าอย่าโทษตัวเอง She จึงหมายถึง Mei"}, {"q": "Why did the room go quiet?", "o": ["The family did not like Ton.", "The clock was broken.", "The gift was too expensive.", "The gift had a negative meaning in their culture."], "a": 3, "e": "ย่อหน้า 2: การให้นาฬิกาเป็นสัญลักษณ์ของโชคร้ายในวัฒนธรรมจีน"}, {"q": "What can be inferred about Ton?", "o": ["He learned to be more careful about cultural differences.", "He thinks all cultures have the same customs.", "He never wants to give gifts again.", "He was angry with the host family."], "a": 0, "e": "ย่อหน้าสุดท้ายบอกว่าเขาตรวจสอบธรรมเนียมก่อนให้ของขวัญเสมอ จึงสรุปได้ว่าเขาระวังเรื่องความต่างทางวัฒนธรรมมากขึ้น"}, {"q": "What is the main idea of the passage?", "o": ["Why grandparents like to laugh", "A cultural mistake that taught a lesson about respect", "How to buy a clock in Taiwan", "The history of Chinese clocks"], "a": 1, "e": "เรื่องทั้งหมดเล่าความผิดพลาดทางวัฒนธรรมและบทเรียนที่ได้ ข้ออื่นเป็นแค่รายละเอียดหรือไม่เกี่ยว"}]}], "tips": [["ตัดตัวเลือกสุดโต่ง", "ตัวเลือกที่มี never, always, all, must ในตอน Conversation และ Inference มักผิด"], ["หาจุดผิด ต้องหาประธานก่อน", "หาประธานกับกริยาให้เจอก่อน แล้วค่อยเช็กคำเชื่อมและบุพบท"], ["คำอ้างอิง ย้อนอ่าน 1–2 ประโยค", "They / She มักหมายถึงคำนามที่เพิ่งพูดถึงก่อนหน้า"], ["คุมเวลา", "50 นาที 40 ข้อ ให้เวลาส่วน Reading ประมาณ 20 นาที ทำ Vocabulary และ Structure ให้เร็ว"]]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#chips').innerHTML=D.meta.map(m=>`<span class="chip">${m}</span>`).join('');
+$('#bp').innerHTML=D.parts.map(p=>`<div class="row"><div class="t"><b>${p.n}</b><span>${p.r} · ${p.i} ข้อ</span></div><div class="bar"><i style="width:${p.i/40*100*2.2}%"></i></div><small>${p.d}</small></div>`).join('');
+$('#tp').innerHTML=D.topics.map(t=>`<div class="card"><span class="tag">${t.tag}</span><h3>${t.h}</h3>${t.p?`<div>${t.p}</div>`:''}${t.l?`<ul>${t.l.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${t.t?`<table>${t.t.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`:''}${t.x?`<div class="ex">${t.x}</div>`:''}</div>`).join('');
+const vg=$('#vg');
+function drawV(){const k=$('#vq').value.trim().toLowerCase();vg.innerHTML=D.vocab.filter(v=>!k||v[0].toLowerCase().includes(k)||v[2].includes(k)).map(v=>`<button class="w"><b>${esc(v[0])}</b><span>${esc(v[1])}</span><em>${esc(v[2])}</em></button>`).join('')}
+drawV();$('#vq').addEventListener('input',drawV);
+vg.addEventListener('click',e=>{const w=e.target.closest('.w');if(w)w.classList.toggle('on')});
+$('#vt').addEventListener('click',e=>{const h=vg.classList.toggle('hide');e.target.textContent=h?'แสดงความหมาย':'ซ่อนความหมาย';vg.querySelectorAll('.w').forEach(w=>w.classList.remove('on'))});
+const KEY='guide-'+D.id;let ans={};try{ans=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+let n=0;const L='abcd';
+$('#qz').innerHTML=D.quiz.map(g=>`<div class="grp"><h3>${g.g}</h3>${g.d?`<p class="note">${g.d}</p>`:''}${g.psg?`<div class="psg"><h4>${g.psg.h}</h4>${g.psg.b.map(x=>`<p>${x}</p>`).join('')}</div>`:''}${g.q.map(q=>{const i=n++;return `<div class="q" data-i="${i}" data-a="${q.a}"><p><span class="n">${i+1}.</span> ${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${L[j]}. ${o}</button>`).join('')}</div><div class="exp"><b></b> ${q.e}</div></div>`}).join('')}</div>`).join('');
+const qs=[...document.querySelectorAll('.q')];
+function mark(q,j){const a=+q.dataset.a;q.classList.add('done');q.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===a)b.classList.add('ok');else if(k===j)b.classList.add('bad')});const b=q.querySelector('.exp b');b.textContent=j===a?'ถูกต้อง':'ยังไม่ถูก คำตอบคือ '+L[a];b.className=j===a?'':'x'}
+function tally(){const k=Object.keys(ans);const c=k.filter(i=>ans[i]===+qs[i].dataset.a).length;$('#score').textContent=`ทำแล้ว ${k.length} ข้อ · ถูก ${c}`;$('#big').textContent=`${c}/${qs.length}`;$('#msg').textContent=k.length<qs.length?`เหลืออีก ${qs.length-k.length} ข้อ`:(c>=qs.length*0.8?'พร้อมสอบแล้ว ทบทวนข้อที่พลาดอีกนิด':c>=qs.length*0.5?'ใช้ได้ กลับไปอ่านหัวข้อที่ยังพลาดอีกรอบ':'อ่านส่วน “เรื่องที่ต้องอ่าน” อีกรอบ แล้วลองทำใหม่')}
+Object.entries(ans).forEach(([i,j])=>qs[i]&&mark(qs[i],j));tally();
+$('#qz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=b.closest('.q');const j=+b.dataset.j;ans[q.dataset.i]=j;mark(q,j);try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}tally()});
+$('#rs').addEventListener('click',()=>{ans={};try{localStorage.removeItem(KEY)}catch(e){}qs.forEach(q=>{q.classList.remove('done');q.querySelectorAll('.opt').forEach(b=>{b.disabled=false;b.classList.remove('ok','bad')})});tally();$('#practice').scrollIntoView()});
+$('#tips2').innerHTML=D.tips.map(t=>`<div class="st"><b>${t[0]}</b>${t[1]}</div>`).join('');
+}
+</script>
+</body>
+</html>
