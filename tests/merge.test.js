@@ -1,0 +1,14 @@
+const test=require('node:test'),A=require('assert'),fs=require('fs'),path=require('path');
+const s=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),b=s.split('/*CLOUD-PURE*/')[1];
+const {cloudBlank,cloudDecide,cloudMerge}=new Function(b+';return {cloudBlank,cloudDecide,cloudMerge}')();
+const D=(d,o,coins,owned,score=10)=>({profile:{name:'n'+coins},save:{score,completions:{u1:score},defeated:d,opened:o,keyRule:2},stats:{acc:{u1:{ok:score,bad:0}},mistakes:[],duel:{wins:{u1:coins},played:{}}},wallet:{coins,owned}});
+const M=(x={})=>({base:1,dirty:true,at:50,epoch:0,...x}),V=(data,x={})=>({rev:2,epoch:0,at:100,data,...x});
+const a=D({u1:['main']},['u1'],5,['x']),z=D({u1:['rival'],u2:['main']},['u2'],70,['y'],20);
+test('blank',()=>{A.ok(cloudBlank({}));A.ok(cloudBlank({wallet:{coins:0,owned:[],day:'2026-1-1'}}));A.ok(!cloudBlank(a));});
+test('decide',()=>{A.equal(cloudDecide(M(),a,null),'local');A.equal(cloudDecide(M({base:2}),a,V(z)),'local');A.equal(cloudDecide(M({dirty:false}),a,V(z)),'server');A.equal(cloudDecide(M({base:0,dirty:false}),{},V(z,{rev:0,seed:true})),'server');A.equal(cloudDecide(M({base:0}),a,V(z,{rev:0,seed:true})),'local');
+  A.equal(cloudDecide(M({base:0}),{wallet:{coins:0,owned:[]}},V(z)),'server');A.equal(cloudDecide(M(),a,V(z)),'merge');
+  A.equal(cloudDecide(M(),a,V({},{epoch:1})),'server');A.equal(cloudDecide(M({epoch:2}),{},V(z,{epoch:1})),'local');});
+test('merge unites clears and items, newer coins',()=>{const m=cloudMerge(a,50,V(z));A.deepEqual(m.save.defeated.u1.sort(),['main','rival']);A.deepEqual(m.save.defeated.u2,['main']);
+  A.deepEqual(m.save.opened.sort(),['u1','u2']);A.deepEqual(m.wallet.owned.sort(),['x','y']);A.equal(m.wallet.coins,70);A.equal(m.save.score,20);A.equal(m.stats.duel.wins.u1,70);
+  A.equal(cloudMerge(a,500,V(z)).wallet.coins,5);A.equal(cloudMerge(a,500,V(z)).profile.name,'n5');});
+test('merge survives missing parts',()=>{A.equal(cloudMerge({},1,V(z)).wallet.coins,70);A.deepEqual(cloudMerge(a,1,V({})).wallet.owned,['x']);});

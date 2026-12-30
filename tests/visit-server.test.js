@@ -1,0 +1,14 @@
+const test=require('node:test'),A=require('assert'),gas=require('./gas');
+const a={no:'5',sid:'12345'},b={no:'6',sid:'12346'},far={no:'1',sid:'50001'},t={no:'1',sid:'00901'};
+const house=(o={})=>({items:[{i:'u1_bed',x:-4,y:0,f:1}],wall:'u1',floor:'s',inv:{u1_bed:1},...o});
+const put=(g,who,h,nick='N'+who.no,x={})=>{const s=g.get({action:'load',...who}).save;return g.post({t:'save',...who,base:s?s.rev:0,epoch:0,at:1,nick,u:[],data:{house:h},...x});};
+const list=(g,who)=>g.get({action:'houses',...who});
+test('classmates only, no names or IDs',()=>{const g=gas();put(g,a,house(),'Mint');put(g,far,house(),'Far');put(g,t,house(),'Teacher');const r=list(g,b);
+  A.equal(r.houses.length,1);A.equal(r.houses[0].nick,'Mint');A.deepEqual(r.houses[0].house.items,house().items);A.ok(!/12345|12346|SECRET|OTHER/.test(JSON.stringify(r)));A.equal(list(g,a).houses.length,0);A.equal(list(g,{no:'9',sid:'12346'}).ok,false);});
+test('hearts: one each, take back, not self, not other rooms',()=>{const g=gas();put(g,a,house());put(g,b,house());const id=list(g,b).houses[0].id,H=(w,on,i=id)=>g.post({t:'heart',...w,id:i,on});
+  A.deepEqual(H(b,true),{ok:true,hearts:1,mine:true});A.equal(H(b,true).hearts,1);A.equal(list(g,b).houses[0].mine,true);A.equal(list(g,a).me.hearts,1);A.equal(H(a,true).ok,false);A.equal(H(far,true).ok,false);A.equal(H(t,true).ok,false);A.equal(H(b,false).hearts,0);A.equal(g.locks,0);});
+test('hearts and the teacher tick survive later saves',()=>{const g=gas();put(g,a,house());g.post({t:'heart',...b,id:list(g,b).houses[0].id,on:true});const id=list(g,b).houses[0].id;put(g,a,house({wall:'u2'}),'New');const h=list(g,b).houses[0];A.deepEqual([h.id,h.nick,h.hearts,h.house.wall],[id,'New',1,'u2']);
+  g.tabs.M4Q_House.rows[1][7]=true;put(g,a,house({wall:'u3'}));A.equal(list(g,b).houses.length,0);A.equal(list(g,a).me.hidden,true);A.equal(g.post({t:'heart',...b,id,on:true}).reason,'gone');});
+test('closed or empty houses are not listed',()=>{const g=gas();put(g,a,house({closed:true}));A.equal(list(g,b).houses.length,0);put(g,a,house());A.equal(list(g,b).houses.length,1);put(g,a,house({items:[]}));A.equal(list(g,b).houses.length,0);});
+test('big house flag; ID with leading zeros kept',()=>{const g=gas();put(g,a,house(),'x',{u:Array(8).fill([1,0,3,1,5])});A.equal(list(g,b).houses[0].house.big,true);put(g,t,house());A.equal(list(g,{no:'2',sid:'00902'}).houses.length,1);});
+test('posts share the wrong-number lock',()=>{const g=gas();put(g,a,house());for(let i=0;i<8;i++)A.equal(g.post({t:'save',no:'9',sid:'12345',base:-1,data:{}}).reason,'unknown');A.equal(g.post({t:'save',no:'9',sid:'12345',base:-1,data:{}}).reason,'locked');});
